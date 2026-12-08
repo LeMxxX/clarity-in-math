@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clarity in Math — Limites, Exponentielle &amp; TVI</title>
+
+  <!-- Google Fonts : Newsreader (éditorial serif) & Inter (sans-serif épuré) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX pour un rendu mathématique net -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            paper: '#FAF9F6',
+            card: '#FFFFFF',
+            ink: '#1C1B19',
+            stone: '#6E6A63',
+            hairline: '#E6E2DA',
+            sage: '#2D4A3E',
+            terracotta: '#9A5B3A',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+      background-color: #FAF9F6;
+      color: #1C1B19;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #FAF9F6;
+      color: #1C1B19;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-editorial {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+
+    /* Ajustements fins pour KaTeX dans le flux éditorial */
+    .katex {
+      font-size: 1.03em;
+      color: #1C1B19;
+    }
+
+    .katex-display {
+      margin: 0.75rem 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.25rem 0;
+    }
+
+    /* Masquer les barres de défilement horizontales disgracieuses sur mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Transitions fluides du lecteur carte par carte ("Pour toi") */
+    .card-stage {
+      transition: opacity 230ms cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 230ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .card-leave {
+      opacity: 0;
+      transform: translateY(-14px) scale(0.99);
+    }
+    .card-enter-prepare {
+      opacity: 0;
+      transform: translateY(16px) scale(0.99);
+      transition: none !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-paper text-ink selection:bg-[#2D4A3E]/15 selection:text-[#1C1B19]">
+
+  <!-- Conteneur central unique de type éditorial -->
+  <div class="max-w-[760px] mx-auto px-5 sm:px-8 pt-12 sm:pt-16 pb-24">
+
+    <!-- En-tête minimaliste -->
+    <header class="text-center mb-10 sm:mb-12">
+      <p class="text-[11px] uppercase tracking-[0.2em] text-stone mb-3">
+        Terminale · Spécialité Mathématiques
+      </p>
+      <h1 class="font-editorial text-4xl sm:text-5xl font-normal tracking-tight text-ink leading-[1.12]">
+        Clarity in Math
+      </h1>
+      <p class="mt-3 text-sm sm:text-[15px] text-stone max-w-md mx-auto leading-relaxed">
+        Exercices corrigés pas à pas — Analyse, suites, récurrence, géométrie dans l'espace et probabilités.
+      </p>
+    </header>
+
+    <!-- Zone de contrôle compacte juste au-dessus du feed -->
+    <section aria-label="Filtres et recherche" class="mb-9">
+
+      <!-- Ligne unique épurée : Petite barre de recherche + Chapitre + Difficulté + Favoris -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        <!-- Petite barre de recherche -->
+        <div class="relative flex-1 min-w-0">
+          <label for="search-input" class="sr-only">Rechercher un exercice</label>
+          <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-stone/70">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+          </span>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Ex : limite exponentielle, TVI, asymptote..."
+            class="w-full pl-9 pr-8 py-2 rounded-full bg-card border border-hairline text-[13px] text-ink placeholder-stone/70 focus:outline-none focus:border-sage transition"
+          />
+          <button
+            id="clear-search-btn"
+            type="button"
+            aria-label="Effacer la recherche"
+            class="hidden absolute inset-y-0 right-2.5 items-center text-stone hover:text-ink text-xs px-1"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Menus déroulants Chapitre & Difficulté + bouton Favoris -->
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+          <label for="chapter-select" class="sr-only">Chapitre</label>
+          <select
+            id="chapter-select"
+            class="px-3.5 py-2 rounded-full bg-card border border-hairline text-[13px] text-ink focus:outline-none focus:border-sage transition cursor-pointer"
+          >
+            <option value="ALL">Tous les chapitres</option>
+          </select>
+
+          <label for="difficulty-select" class="sr-only">Difficulté</label>
+          <select
+            id="difficulty-select"
+            class="px-3.5 py-2 rounded-full bg-card border border-hairline text-[13px] text-ink focus:outline-none focus:border-sage transition cursor-pointer"
+          >
+            <option value="ALL">Difficulté</option>
+            <option value="Facile">Facile</option>
+            <option value="Moyen">Moyen</option>
+            <option value="Difficile">Difficile</option>
+          </select>
+
+          <button
+            id="favorites-toggle-btn"
+            type="button"
+            aria-pressed="false"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-card border border-hairline text-[13px] text-stone hover:text-ink hover:border-stone/40 transition"
+          >
+            <svg id="favorites-toggle-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+            </svg>
+            <span>Favoris</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feed central : un seul exercice à la fois -->
+    <main id="feed-wrapper" aria-label="Exercice en cours">
+      <div id="exercise-feed" class="card-stage">
+        <!-- Injecté dynamiquement -->
+      </div>
+
+      <!-- Barre inférieure : discret compteur + bouton Exercice suivant -->
+      <div id="next-controls" class="mt-6 flex items-center justify-between gap-4">
+        <span id="progress-indicator" class="text-[12.5px] text-stone tracking-wide">
+          1 / 25
+        </span>
+
+        <button
+          id="next-exercise-btn"
+          type="button"
+          class="group inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-sage text-white text-[13.5px] font-medium shadow-[0_1px_2px_rgba(28,27,25,0.08)] hover:opacity-95 active:scale-[0.99] transition cursor-pointer"
+        >
+          <span>Exercice suivant</span>
+          <svg class="w-4 h-4 transform transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+          </svg>
+        </button>
+      </div>
+    </main>
+
+    <!-- Message discret si aucun exercice ne correspond -->
+    <div id="empty-state" class="hidden py-16 text-center border border-dashed border-hairline rounded-2xl bg-card/60 px-6">
+      <p class="font-editorial text-xl text-ink">Aucun exercice trouvé</p>
+      <p class="mt-1.5 text-[13px] text-stone">
+        Essayez un autre mot-clé ou réinitialisez les filtres actifs.
+      </p>
+      <button
+        id="reset-filters-btn"
+        type="button"
+        class="mt-4 px-4 py-2 rounded-full text-[13px] bg-sage text-white hover:opacity-95 transition"
+      >
+        Afficher tous les exercices
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    /**
+     * Banque complète couvrant l'ensemble du programme de Terminale Spécialité Mathématiques,
+     * reliée aux fichiers JSON externes (`catalogue_limites_tvi.json` ou `recurrence.json`).
+     */
+    const EXERCISES = [
+      {
+        id: "exo-01",
+        chapter: "Limites de fonctions",
+        difficulty: "Facile",
+        source: "Ex2A - Limites des fonctions usuelles - CORRIGE-1.pdf · Ex 2A.1",
+        keywords: "limite fonction usuelle puissance inverse racine carree infini zero",
+        title: "Limites élémentaires de fonctions usuelles",
+        statement: `Déterminer chacune des limites suivantes :
+$$\\text{a) } \\lim_{x \\to +\\infty} \\left(x^3 + 4\\right) \\qquad \\text{b) } \\lim_{x \\to -\\infty} \\frac{3}{x^2} \\qquad \\text{c) } \\lim_{\\substack{x \\to 0 \\\\ x > 0}} \\frac{-2}{\\sqrt{x}}$$`,
+        simpleCorrection: `On applique directement les limites des fonctions usuelles par somme et quotient :
+<ul>
+  <li><strong>a)</strong> $\\lim_{x \\to +\\infty} x^3 = +\\infty$, donc par somme $\\lim_{x \\to +\\infty} (x^3 + 4) = +\\infty$.</li>
+  <li><strong>b)</strong> $\\lim_{x \\to -\\infty} x^2 = +\\infty$, donc par quotient $\\lim_{x \\to -\\infty} \\frac{3}{x^2} = 0$.</li>
+  <li><strong>c)</strong> $\\lim_{x \\to 0^+} \\sqrt{x} = 0^+$ et le numérateur vaut $-2 < 0$, donc $\\lim_{x \\to 0^+} \\frac{-2}{\\sqrt{x}} = -\\infty$.</li>
+</ul>`,
+        answer: `$\\text{a) } +\\infty \\qquad \\text{b) } 0 \\qquad \\text{c) } -\\infty$`,
+        courseTheory: `<strong>Règles opératoires et limites de référence :</strong><br/>
+• Pour tout entier $n \\ge 1$, $\\lim_{x \\to +\\infty} x^n = +\\infty$ et $\\lim_{x \\to \\pm\\infty} \\frac{1}{x^n} = 0$.<br/>
+• La fonction racine carrée vérifie $\\lim_{x \\to 0^+} \\sqrt{x} = 0^+$.<br/>
+• Quotient $\\frac{\\ell}{0^+}$ avec $\\ell < 0$ : la limite vaut $-\\infty$ (règle des signes).`,
+        detailedSteps: `<ol class="list-decimal pl-5 space-y-2">
+  <li><strong>Pour a) :</strong> On sait que $\\lim_{x \\to +\\infty} x^3 = +\\infty$. Ajouter une constante finie ($+4$) ne modifie pas une limite infinie : $\\lim_{x \\to +\\infty} (x^3 + 4) = +\\infty$.</li>
+  <li><strong>Pour b) :</strong> Quand $x \\to -\\infty$, son carré $x^2$ tend vers $+\\infty$. Par inverse puis multiplication par $3$, $\\lim_{x \\to -\\infty} \\frac{3}{x^2} = 0$.</li>
+  <li><strong>Pour c) :</strong> Pour $x > 0$, $\\sqrt{x} > 0$ et $\\lim_{x \\to 0^+} \\sqrt{x} = 0^+$. Le numérateur étant strictement négatif ($-2$), le quotient tend vers $-\\infty$.</li>
+</ol>`
+      },
+      {
+        id: "exo-02",
+        chapter: "Limites de fonctions",
+        difficulty: "Moyen",
+        source: "Ex3C - Opérations sur les limites (fonctions concrètes) - CORRIGE-1.pdf · Ex 3C.2",
+        keywords: "limite fraction rationnelle polynome plus haut degre forme indeterminee infini",
+        title: "Limite à l'infini d'une fonction rationnelle",
+        statement: `Calculer la limite en $+\\infty$ et en $-\\infty$ de la fonction $f$ définie sur $\\mathbb{R} \\setminus \\{2\\}$ par :
+$$f(x) = \\frac{3x^2 - 5x + 1}{x - 2}$$`,
+        simpleCorrection: `En factorisant numérateur et dénominateur par leurs termes de plus haut degré ($x^2$ et $x$), on obtient :
+$$f(x) = x \\cdot \\frac{3 - \\frac{5}{x} + \\frac{1}{x^2}}{1 - \\frac{2}{x}}$$
+Le quotient tend vers $\\frac{3}{1} = 3$, d'où $\\lim_{x \\to +\\infty} f(x) = +\\infty$ et $\\lim_{x \\to -\\infty} f(x) = -\\infty$.`,
+        answer: `$\\lim_{x \\to +\\infty} f(x) = +\\infty \\quad \\text{et} \\quad \\lim_{x \\to -\\infty} f(x) = -\\infty$`,
+        courseTheory: `<strong>Levée d'une forme indéterminée $\\frac{\\infty}{\\infty}$ :</strong><br/>
+À l'infini, le comportement d'un polynôme est dicté par son monôme de plus haut degré. On factorise donc le numérateur et le dénominateur par leur terme dominant afin de faire apparaître des termes en $\\frac{k}{x^n}$ qui tendent vers $0$.`,
+        detailedSteps: `<ol class="list-decimal pl-5 space-y-2">
+  <li><strong>Identification de l'indétermination :</strong> En $+\\infty$, $3x^2 - 5x + 1 \\to +\\infty$ et $x - 2 \\to +\\infty$. On est face à une forme indéterminée du type « $\\frac{\\infty}{\\infty}$ ».</li>
+  <li><strong>Factorisation par les termes dominants :</strong> Pour tout $x \\neq 0$ et $x \\neq 2$ :
+  $$f(x) = \\frac{x^2\\left(3 - \\frac{5}{x} + \\frac{1}{x^2}\\right)}{x\\left(1 - \\frac{2}{x}\\right)} = x \\times \\frac{3 - \\frac{5}{x} + \\frac{1}{x^2}}{1 - \\frac{2}{x}}$$</li>
+  <li><strong>Passage à la limite :</strong> Comme $\\lim_{x \\to \\pm\\infty} \\frac{5}{x} = 0$, $\\lim_{x \\to \\pm\\infty} \\frac{1}{x^2} = 0$ et $\\lim_{x \\to \\pm\\infty} \\frac{2}{x} = 0$, le quotient tend vers $\\frac{3}{1} = 3$.</li>
+  <li><strong>Conclusion par produit :</strong> En $+\\infty$, $x \\to +\\infty$ donc $\\lim_{x \\to +\\infty} f(x) = +\\infty$. En $-\\infty$, $x \\to -\\infty$ donc $\\lim_{x \\to -\\infty} f(x) = -\\infty$.</li>
+</ol>`
+      },
+      {
+        id: "exo-03",
+        chapter: "Limites de fonctions",
+        difficulty: "Difficile",
+        source: "Ex3E - Limites techniques avec des racines carrées - CORRIGE.pdf · Ex 3E.1",
+        keywords: "limite racine carree expression conjuguee forme indeterminee infini moins infini",
+        title: "Levée d'indétermination par expression conjuguée",
+        statement: `Déterminer la limite suivante :
+$$\\lim_{x \\to +\\infty} \\left(\\sqrt{x^2 + 3x} - x\\right)$$`,
+        simpleCorrection: `On multiplie et divise par l'expression conjuguée $\\sqrt{x^2 + 3x} + x$ :
+$$\\sqrt{x^2 + 3x} - x = \\frac{3x}{\\sqrt{x^2 + 3x} + x} = \\frac{3}{\\sqrt{1 + \\frac{3}{x}} + 1}$$
+Par passage à la limite en $+\\infty$, on trouve $\\frac{3}{1 + 1} = \\frac{3}{2}$.`,
+        answer: `$\\lim_{x \\to +\\infty} \\left(\\sqrt{x^2 + 3x} - x\\right) = \\frac{3}{2}$`,
+        courseTheory: `<strong>Technique de l'expression conjuguée :</strong><br/>
+Pour lever une forme indéterminée « $+\\infty - \\infty$ » contenant une racine carrée $\\sqrt{A} - B$, on utilise l'identité remarquable :
+$$(\\sqrt{A} - B)(\\sqrt{A} + B) = A - B^2$$
+De plus, pour $x > 0$, $\\sqrt{x^2} = |x| = x$.`,
+        detailedSteps: `<ol class="list-decimal pl-5 space-y-2">
+  <li><strong>Forme indéterminée :</strong> En $+\\infty$, $\\sqrt{x^2 + 3x} \\to +\\infty$ et $-x \\to -\\infty$, d'où une forme indéterminée « $+\\infty - \\infty$ ».</li>
+  <li><strong>Multiplication par le conjugué :</strong> Pour tout $x > 0$ :
+  $$\\sqrt{x^2 + 3x} - x = \\frac{\\left(\\sqrt{x^2 + 3x} - x\\right)\\left(\\sqrt{x^2 + 3x} + x\\right)}{\\sqrt{x^2 + 3x} + x} = \\frac{(x^2 + 3x) - x^2}{\\sqrt{x^2 + 3x} + x} = \\frac{3x}{\\sqrt{x^2 + 3x} + x}$$</li>
+  <li><strong>Factorisation par $x$ au dénominateur :</strong> Pour $x > 0$, $\\sqrt{x^2 + 3x} = \\sqrt{x^2\\left(1 + \\frac{3}{x}\\right)} = x\\sqrt{1 + \\frac{3}{x}}$. Ainsi :
+  $$\\frac{3x}{x\\left(\\sqrt{1 + \\frac{3}{x}} + 1\\right)} = \\frac{3}{\\sqrt{1 + \\frac{3}{x}} + 1}$$</li>
+  <li><strong>Calcul final :</strong> Comme $\\lim_{x \\to +\\infty} \\frac{3}{x} = 0$, on a $\\lim_{x \\to +\\infty} \\sqrt{1 + \\frac{3}{x}} = 1$, d'où la limite $\\frac{3}{2}$.</li>
+</ol>`
+      },
+      {
+        id: "exo-04",
+        chapter: "Limites de fonctions",
+        difficulty: "Moyen",
+        source: "Ex4A - Théorèmes de comparaison - CORRIGE.pdf · Ex 4A.3",
+        keywords: "theoreme des gendarmes encadrement comparaison cosinus sinus limite",
+        title: "Application du théorème des gendarmes",
+        statement: `Soit $f$ la fonction définie sur $]0 ; +\\infty[$ par :
+$$f(x) = \\frac{2x + \\cos(x)}{x}$$
+Déterminer $\\lim_{x \\to +\\infty} f(x)$ à l'aide d'un encadrement.`,
+        simpleCorrection: `Pour tout réel $x$, $-1 \\le \\cos(x) \\le 1$. Pour $x > 0$, on en déduit :
+$$2 - \\frac{1}{x} \\le f(x) \\le 2 + \\frac{1}{x}$$
+Comme $\\lim_{x \\to +\\infty} \\left(2 - \\frac{1}{x}\\right) = \\lim_{x \\to +\\infty} \\left(2 + \\frac{1}{x}\\right) = 2$, d'après le théorème des gendarmes, $\\lim_{x \\to +\\infty} f(x) = 2$.`,
+        answer: `$\\lim_{x \\to +\\infty} f(x) = 2$`,
+        courseTheory: `<strong>Théorème d'encadrement (dit des gendarmes) :</strong><br/>
+Si au voisinage de $+\\infty$ on a $u(x) \\le f(x) \\le v(x)$ et si $\\lim_{x \\to +\\infty} u(x) = \\lim_{x \\to +\\infty} v(x) = \\ell$ (avec $\\ell \\in \\mathbb{R}$), alors $\\lim_{x \\to +\\infty} f(x) = \\ell$.<br/>
+On utilise ici que pour tout $x \\in \\mathbb{R}$, $-1 \\le \\cos(x) \\le 1$.`,
+        detailedSteps: `<ol class="list-decimal pl-5 space-y-2">
+  <li><strong>Encadrement de $\\cos(x)$ :</strong> Pour tout réel $x > 0$, on a $-1 \\le \\cos(x) \\le 1$.</li>
+  <li><strong>Construction de $f(x)$ :</strong> On ajoute $2x$ à chaque membre :
+  $$2x - 1 \\le 2x + \\cos(x) \\le 2x + 1$$
+  Puis on divise par $x > 0$ (le sens des inégalités est conservé) :
+  $$\\frac{2x - 1}{x} \\le f(x) \\le \\frac{2x + 1}{x} \\iff 2 - \\frac{1}{x} \\le f(x) \\le 2 + \\frac{1}{x}$$</li>
+  <li><strong>Limites des bornes :</strong> Comme $\\lim_{x \\to +\\infty} \\frac{1}{x} = 0$, les deux fonctions encadrantes convergent vers $2$.</li>
+  <li><strong>Conclusion :</strong> Par le théorème des gendarmes, $\\lim_{x \\to +\\infty} f(x) = 2$.</li>
+</ol>`
+      },
+      {
+        id: "exo-05",
+        chapter: "Asymptotes et études",
+        difficulty: "Facile",
+        source: "Ex5A - Asymptotes horizontales et verticales - CORRIGE.pdf · Ex 5A.2",
+        keywords: "asymptote horizontale verticale interpretation graphique limite",
+        title: "Interprétation graphique en termes d'asymptotes",
+        statement: `On donne les limites suivantes d'une fonction $f$ :
+$$\\lim_{x \\to -\\infty} f(x) = 4 \\qquad \\text{et} \\qquad \\lim_{\\substack{x \\to -1 \\\\ x > -1}} f(x) = -\\infty$$
+En déduire les équations de deux asymptotes à la courbe $\\mathcal{C}_f$.`,
+        simpleCorrection: `<ul>
+  <li>Puisque $\\lim_{x \\to -\\infty} f(x) = 4$, la droite d'équation $y = 4$ est <strong>asymptote horizontale</strong> à $\\mathcal{C}_f$ en $-\\infty$.</li>
+  <li>Puisque $\\lim_{x \\to -1^+} f(x) = -\\infty$, la droite d'équation $x = -1$ est <strong>asymptote verticale</strong> à $\\mathcal{C}_f$.</li>
+</ul>`,
+        answer: `Asymptote horizontale $y = 4$ en $-\\infty$ et asymptote verticale $x = -1$.`,
+        courseTheory: `<strong>Définitions des asymptotes parallèles aux axes :</strong><br/>
+• Si $\\lim_{x \\to +\\infty} f(x) = \\ell$ ou $\\lim_{x \\to -\\infty} f(x) = \\ell$ ($\\ell \\in \\mathbb{R}$), la droite horizontale $y = \\ell$ est asymptote à $\\mathcal{C}_f$.<br/>
+• Si $\\lim_{x \\to a} f(x) = \\pm\\infty$ (à gauche ou à droite en $a \\in \\mathbb{R}$), la droite verticale $x = a$ est asymptote à $\\mathcal{C}_f$.`,
+        detailedSteps: `<ol class="list-decimal pl-5 space-y-2">
+  <li><strong>Limite à l'infini :</strong> Quand $x$ tend vers $-\\infty$, les ordonnées $f(x)$ se rapprochent de la valeur finie $4$. Géométriquement, la courbe se rapproche de la droite horizontale d'équation $y = 4$.</li>
+  <li><strong>Limite infinie en un réel :</strong> Quand $x$ s'approche de $-1$ par valeurs supérieures, $f(x)$ tend vers $-\\infty$. La courbe longe donc la droite verticale d'équation $x = -1$.</li>
+</ol>`
+      },
+      {
+        id: "exo-06",
+        chapter: "Asymptotes et études",
+        difficulty: "Moyen",
+        source: "Ex6B - Quatre méthodes pour mettre en évidence des asymptotes obliques - CORRIGE.pdf · Ex 6B.1",
+        keywords: "asymptote oblique decomposition fonction rationnelle position relative",
+        title: "Mise en évidence d'une asymptote oblique",
+        statement: `Soit $f$ la fonction définie sur $\\mathbb{R} \\setminus \\{-2\\}$ par :
+$$f(x) = \\frac{x^2 + 3x + 5}{x + 2}$$
+1. Déterminer les réels $a$, $b$ et $c$ tels que $f(x) = ax + b + \\frac{c}{x + 2}$.<br/>
+2. En déduire l'équation de l'asymptote oblique $\\Delta$ à $\\mathcal{C}_f$ en $\\pm\\infty$, puis sa position relative.`,
+        simpleCorrection: `1. On écrit $x^2 + 3x + 5 = x(x + 2) + (x + 2) + 3$, d'où $f(x) = x + 1 + \\frac{3}{x + 2}$.<br/>
+2. Comme $\\lim_{x \\to \\pm\\infty} \\frac{3}{x + 2} = 0$, la droite $\\Delta : y = x + 1$ est asymptote oblique. $\\mathcal{C}_f$ est au-dessus de $\\Delta$ sur $]-2 ; +\\infty[$ et en dessous sur $]-\\infty ; -2[$.`,
+        answer: `$f(x) = x + 1 + \\frac{3}{x + 2}$ ; asymptote oblique $\\Delta : y = x + 1$.`,
+        courseTheory: `<strong>Asymptote oblique et position relative :</strong><br/>
+La droite $\\Delta : y = ax + b$ est asymptote oblique à $\\mathcal{C}_f$ en $+\\infty$ (resp. $-\\infty$) si et seulement si $\\lim_{x \\to +\\infty} [f(x) - (ax + b)] = 0$.<br/>
+Le signe de la différence $d(x) = f(x) - (ax + b)$ donne la position relative : si $d(x) > 0$, $\\mathcal{C}_f$ est au-dessus de $\\Delta$.`,
+        detailedSteps: `<ol class="list-decimal pl-5 space-y-2">
+  <li><strong>Décomposition au numérateur :</strong> On fait apparaître $(x + 2)$ au numérateur :
+  $$x^2 + 3x + 5 = (x^2 + 2x) + x + 5 = x(x + 2) + (x + 2) + 3$$
+  En divisant par $x + 2$ (pour $x \\neq -2$), on obtient :
+  $$f(x) = x + 1 + \\frac{3}{x + 2} \\quad (a = 1,\\; b = 1,\\; c = 3)$$</li>
+  <li><strong>Asymptote oblique :</strong> On calcule $\\lim_{x \\to \\pm\\infty} [f(x) - (x + 1)] = \\lim_{x \\to \\pm\\infty} \\frac{3}{x + 2} = 0$. La droite $\\Delta : y = x + 1$ est donc asymptote oblique en $+\\infty$ et en $-\\infty$.</li>
+  <li><strong>Position relative :</strong> $f(x) - (x + 1) = \\frac{3}{x + 2}$ est du signe de $x + 2$ :
+  <br/>• Sur $]-2 ; +\\infty[$, $x + 2 > 0$ donc $\\mathcal{C}_f$ est au-dessus de $\\Delta$.
+  <br/>• Sur $]-\\infty ; -2[$, $x + 2 < 0$ donc $\\mathcal{C}_f$ est en dessous de $\\Delta$.</li>
+</ol>`
+      },
+      {
+        id: "exo-07",
+        chapter: "Asymptotes et études",
+        difficulty: "Moyen",
+        source: "Ex5C - Le théorème de L’Hôpital (et Bernoulli) sur les limites (Anthony Courgibet).pdf · Exemple 2",
+        keywords: "regle de l hopital bernoulli forme indeterminee 0/0 taux accroissement",
+        title: "Levée d'indétermination $0/0$ par factorisation ou règle de L'Hôpital",
+        statement: `Calculer la limite suivante :
+$$\\lim_{x \\to 3} \\frac{x^2 - 8x + 15}{x^2 - 5x + 6}$$`,
+        simpleCorrection: `En factorisant numérateur et dénominateur par $(x - 3)$ :
+$$\\frac{x^2 - 8x + 15}{x^2 - 5x + 6} = \\frac{(x - 3)(x - 5)}{(x - 3)(x - 2)} = \\frac{x - 5}{x - 2}$$
+Lorsque $x \\to 3$, cette fraction tend vers $\\frac{3 - 5}{3 - 2} = -2$.`,
+        answer: `$\\lim_{x \\to 3} \\frac{x^2 - 8x + 15}{x^2 - 5x + 6} = -2$`,
+        courseTheory: `<strong>Forme indéterminée $\\frac{0}{0}$ pour un quotient de polynômes :</strong><br/>
+Si $P(a) = 0$ et $Q(a) = 0$, alors $a$ est racine commune et on peut factoriser $P(x)$ et $Q(x)$ par $(x - a)$.<br/>
+<em>Remarque (règle de L'Hôpital) :</em> Lorsque $f(a) = g(a) = 0$ avec $g'(a) \\neq 0$, on a aussi $\\lim_{x \\to a} \\frac{f(x)}{g(x)} = \\frac{f'(a)}{g'(a)}$.`,
+        detailedSteps: `<ol class="list-decimal pl-5 space-y-2">
+  <li><strong>Vérification de l'indétermination :</strong> Pour $x = 3$, $3^2 - 8(3) + 15 = 0$ et $3^2 - 5(3) + 6 = 0$. On a bien une forme indéterminée « $\\frac{0}{0}$ ».</li>
+  <li><strong>Méthode 1 — Factorisation par $(x - 3)$ :</strong>
+  $$x^2 - 8x + 15 = (x - 3)(x - 5) \\quad \\text{et} \\quad x^2 - 5x + 6 = (x - 3)(x - 2)$$
+  Pour $x \\neq 3$ et $x \\neq 2$, on simplifie par $(x - 3)$ : $\\frac{x - 5}{x - 2}$. En $x = 3$, on obtient $\\frac{3 - 5}{3 - 2} = -2$.</li>
+  <li><strong>Méthode 2 — Règle de L'Hôpital :</strong> En dérivant séparément le numérateur ($2x - 8$) et le dénominateur ($2x - 5$), le rapport en $x = 3$ vaut $\\frac{2(3) - 8}{2(3) - 5} = \\frac{-2}{1} = -2$.</li>
+</ol>`
+      },
+      {
+        id: "exo-08",
+        chapter: "Asymptotes et études",
+        difficulty: "Difficile",
+        source: "Ex6A - Études de fonctions - CORRIGE.pdf · Ex 6A.1",
+        keywords: "etude de fonction rationnelle derivee variations asymptote tangente",
+        title: "Étude complète d'une fonction rationnelle",
+        statement: `On considère la fonction $f$ définie sur $\\mathbb{R} \\setminus \\{1\\}$ par :
+$$f(x) = \\frac{x^2 - 3x + 6}{x - 1}$$
+1. Déterminer les limites aux bornes du domaine de définition.<br/>
+2. Calculer $f'(x)$ et dresser le tableau de variations de $f$.`,
+        simpleCorrection: `1. $\\lim_{x \\to -\\infty} f(x) = -\\infty$, $\\lim_{x \\to +\\infty} f(x) = +\\infty$, $\\lim_{x \\to 1^-} f(x) = -\\infty$ et $\\lim_{x \\to 1^+} f(x) = +\\infty$.<br/>
+2. $f'(x) = \\frac{x^2 - 2x - 3}{(x - 1)^2} = \\frac{(x + 1)(x - 3)}{(x - 1)^2}$. $f$ est croissante sur $]-\\infty ; -1]$ et $[3 ; +\\infty[$, décroissante sur $[-1 ; 1[$ et $]1 ; 3]$.`,
+        answer: `Minimum local $f(3) = 3$ ; maximum local $f(-1) = -5$.`,
+        courseTheory: `<strong>Dérivée d'un quotient et variations :</strong><br/>
+Pour $f = \\frac{u}{v}$ dérivable avec $v \\neq 0$, $f' = \\frac{u'v - uv'}{v^2}$.<br/>
+Comme le dénominateur $(x - 1)^2$ est strictement positif sur $\\mathbb{R} \\setminus \\{1\\}$, le signe de $f'(x)$ est celui du trinôme au numérateur.`,
+        detailedSteps: `<ol class="list-decimal pl-5 space-y-2">
+  <li><strong>Limites :</strong> En $\\pm\\infty$, $f(x) \\sim \\frac{x^2}{x} = x$, d'où $\\lim_{x \\to -\\infty} f(x) = -\\infty$ et $\\lim_{x \\to +\\infty} f(x) = +\\infty$. En $x = 1$, le numérateur vaut $1 - 3 + 6 = 4 > 0$, donc $\\lim_{x \\to 1^-} f(x) = -\\infty$ et $\\lim_{x \\to 1^+} f(x) = +\\infty$.</li>
+  <li><strong>Calcul de la dérivée :</strong> Avec $u(x) = x^2 - 3x + 6$ ($u'(x) = 2x - 3$) et $v(x) = x - 1$ ($v'(x) = 1$) :
+  $$f'(x) = \\frac{(2x - 3)(x - 1) - (x^2 - 3x + 6)}{(x - 1)^2} = \\frac{2x^2 - 5x + 3 - x^2 + 3x - 6}{(x - 1)^2} = \\frac{x^2 - 2x - 3}{(x - 1)^2}$$</li>
+  <li><strong>Signe de $f'(x)$ et extrema :</strong> Le numérateur $x^2 - 2x - 3$ admet pour racines $x_1 = -1$ et $x_2 = 3$. Il est positif à l'extérieur des racines et négatif entre $-1$ et $3$. On calcule $f(-1) = \\frac{10}{-2} = -5$ et $f(3) = \\frac{6}{2} = 3$.</li>
+</ol>`
+      },
+      {
+        id: "exo-09",
+        chapter: "Exponentielle",
+        difficulty: "Facile",
+        source: "Ex7A - Limites avec exp - CORRIGE.pdf · Ex 7A.1",
+        keywords: "limite de fonction avec exponentielle croissance comparee infini",
+        title: "Limites de base avec la fonction exponentielle",
+        statement: `Calculer les limites suivantes :
+$$\\text{a) } \\lim_{x \\to +\\infty} \\left(e^x - x^2\\right) \\qquad \\text{b) } \\lim_{x \\to -\\infty} x e^x \\qquad \\text{c) } \\lim_{x \\to +\\infty} \\frac{e^x + 1}{e^x - 3}$$`,
+        simpleCorrection: `<ul>
+  <li><strong>a)</strong> En factorisant par $e^x$ : $e^x\\left(1 - \\frac{x^2}{e^x}\\right) \\to +\\infty$ par croissances comparées.</li>
+  <li><strong>b)</strong> Par croissance comparée directe, $\\lim_{x \\to -\\infty} x e^x = 0$.</li>
+  <li><strong>c)</strong> En factorisant par $e^x$ : $\\frac{1 + e^{-x}}{1 - 3e^{-x}} \\to 1$.</li>
+</ul>`,
+        answer: `$\\text{a) } +\\infty \\qquad \\text{b) } 0 \\qquad \\text{c) } 1$`,
+        courseTheory: `<strong>Croissances comparées fondamentales avec l'exponentielle :</strong><br/>
+• $\\lim_{x \\to +\\infty} \\frac{e^x}{x} = +\\infty$ et pour tout entier $n \\ge 1$, $\\lim_{x \\to +\\infty} \\frac{e^x}{x^n} = +\\infty$ (donc $\\lim_{x \\to +\\infty} \\frac{x^n}{e^x} = 0$).<br/>
+• $\\lim_{x \\to -\\infty} x e^x = 0$ et pour tout $n \\ge 1$, $\\lim_{x \\to -\\infty} x^n e^x = 0$.`,
+        detailedSteps: `<ol class="list-decimal pl-5 space-y-2">
+  <li><strong>Pour a) :</strong> C'est une forme indéterminée « $+\\infty - \\infty$ ». On factorise par le terme prépondérant $e^x$ :
+  $$e^x - x^2 = e^x\\left(1 - \\frac{x^2}{e^x}\\right)$$
+  Par croissance comparée, $\\lim_{x \\to +\\infty} \\frac{x^2}{e^x} = 0$, donc $1 - \\frac{x^2}{e^x} \\to 1$, et par produit la limite vaut $+\\infty$.</li>
+  <li><strong>Pour b) :</strong> C'est une forme indéterminée « $-\\infty \\times 0$ » qui correspond directement au théorème des croissances comparées : $\\lim_{x \\to -\\infty} x e^x = 0$.</li>
+  <li><strong>Pour c) :</strong> On factorise numérateur et dénominateur par $e^x$ :
+  $$\\frac{e^x + 1}{e^x - 3} = \\frac{e^x(1 + e^{-x})}{e^x(1 - 3e^{-x})} = \\frac{1 + e^{-x}}{1 - 3e^{-x}}$$
+  Comme $\\lim_{x \\to +\\infty} e^{-x} = 0$, la limite vaut $\\frac{1 + 0}{1 - 0} = 1$.</li>
+</ol>`
+      },
+      {
+        id: "exo-10",
+        chapter: "Exponentielle",
+        difficulty: "Moyen",
+        source: "Ex7B - Limites avec exp - Formes indéterminées - CORRIGE.pdf · Ex 7B.1",
+        keywords: "limite exponentielle en zero nombre derive forme indeterminee 0/0",
+        title: "Limite en $0$ avec exponentielle et taux d'accroissement",
+        statement: `Déterminer la limite suivante :
+$$\\lim_{x \\to 0} \\frac{e^{3x} - 1}{x}$$`,
+        simpleCorrection: `On écrit $\\frac{e^{3x} - 1}{x} = 3 \\times \\frac{e^{3x} - 1}{3x}$. En posant $X = 3x$, quand $x \\to 0$ on a $X \\to 0$, et comme $\\lim_{X \\to 0} \\frac{e^X - 1}{X} = 1$, la limite vaut $3 \\times 1 = 3$.`,
+        answer: `$\\lim_{x \\to 0} \\frac{e^{3x} - 1}{x} = 3$`,
+        courseTheory: `<strong>Limite usuelle en $0$ et nombre dérivé :</strong><br/>
+La fonction $\\exp$ est dérivable en $0$ et $\\exp'(0) = e^0 = 1$, ce qui donne la limite fondamentale :
+$$\\lim_{X \\to 0} \\frac{e^X - 1}{X} = 1$$`,
+        detailedSteps: `<ol class="list-decimal pl-5 space-y-2">
+  <li><strong>Forme indéterminée :</strong> Quand $x \\to 0$, $e^{3x} - 1 \\to e^0 - 1 = 0$ et $x \\to 0$ (forme « $\\frac{0}{0}$ »).</li>
+  <li><strong>Changement de variable :</strong> On fait apparaître $3x$ au dénominateur :
+  $$\\frac{e^{3x} - 1}{x} = 3 \\times \\frac{e^{3x} - 1}{3x}$$</li>
+  <li><strong>Conclusion :</strong> On pose $X = 3x$. Lorsque $x \\to 0$, $X \\to 0$, et par composition des limites :
+  $$\\lim_{x \\to 0} \\frac{e^{3x} - 1}{x} = 3 \\times \\lim_{X \\to 0} \\frac{e^X - 1}{X} = 3 \\times 1 = 3$$</li>
+</ol>`
+      },
+      {
+        id: "exo-11",
+        chapter: "Exponentielle",
+        difficulty: "Moyen",
+        source: "Ex7A - Limites avec exp - CORRIGE.pdf · Ex 7A.3",
+        keywords: "limite exponentielle composee changement de variable infini",
+        title: "Changement de variable et croissances comparées",
+        statement: `Calculer la limite en $+\\infty$ de la fonction $f$ définie sur $\\mathbb{R}$ par :
+$$f(x) = (2x - 1)e^{-x} + 3$$`,
+        simpleCorrection: `On développe : $f(x) = 2x e^{-x} - e^{-x} + 3 = \\frac{2x}{e^x} - \\frac{1}{e^x} + 3$.<br/>
+Par croissances comparées, $\\lim_{x \\to +\\infty} \\frac{x}{e^x} = 0$ et $\\lim_{x \\to +\\infty} \\frac{1}{e^x} = 0$, donc $\\lim_{x \\to +\\infty} f(x) = 3$.`,
+        answer: `$\\lim_{x \\to +\\infty} f(x) = 3$ (asymptote horizontale $y = 3$)`,
+        courseTheory: `<strong>Croissance comparée en $+\\infty$ avec $e^{-x}$ :</strong><br/>
+Comme $e^{-x} = \\frac{1}{e^x}$, on a $\\lim_{x \\to +\\infty} x e^{-x} = \\lim_{x \\to +\\infty} \\frac{x}{e^x} = 0$.<br/>
+On peut également poser $X = -x$ : quand $x \\to +\\infty$, $X \\to -\\infty$ et $x e^{-x} = -X e^X \\to 0$.`,
+        detailedSteps: `<ol class="list-decimal pl-5 space-y-2">
+  <li><strong>Forme indéterminée :</strong> En $+\\infty$, $2x - 1 \\to +\\infty$ et $e^{-x} \\to 0$, soit une forme indéterminée « $\\infty \\times 0$ ».</li>
+  <li><strong>Développement :</strong> Pour tout $x \\in \\mathbb{R}$ :
+  $$f(x) = 2x e^{-x} - e^{-x} + 3 = 2 \\frac{x}{e^x} - \\frac{1}{e^x} + 3$$</li>
+  <li><strong>Passage à la limite :</strong> Par croissances comparées, $\\lim_{x \\to +\\infty} \\frac{x}{e^x} = 0$, et $\\lim_{x \\to +\\infty} \\frac{1}{e^x} = 0$. Par somme, $\\lim_{x \\to +\\infty} f(x) = 3$.</li>
+</ol>`
+      },
+      {
+        id: "exo-12",
+        chapter: "Exponentielle",
+        difficulty: "Difficile",
+        source: "Ex8B - Problèmes sur l'exponentielle - CORRIGE.pdf · Ex 8B.2 (Bac)",
+        keywords: "probleme exponentielle etude complete derivee asymptote oblique bac",
+        title: "Étude d'une fonction avec exponentielle et asymptote oblique",
+        statement: `Soit $f$ la fonction définie sur $\\mathbb{R}$ par :
+$$f(x) = x - 1 + (x + 1)e^{-x}$$
+1. Déterminer $\\lim_{x \\to +\\infty} f(x)$ et montrer que la droite $\\Delta : y = x - 1$ est asymptote oblique à $\\mathcal{C}_f$ en $+\\infty$.<br/>
+2. Calculer $f'(x)$ et étudier le sens de variation de $f$ sur $\\mathbb{R}$.`,
+        simpleCorrection: `1. $f(x) - (x - 1) = x e^{-x} + e^{-x} \\xrightarrow[x \\to +\\infty]{} 0$, donc $\\lim_{x \\to +\\infty} f(x) = +\\infty$ et $\\Delta : y = x - 1$ est asymptote oblique.<br/>
+2. $f'(x) = 1 - x e^{-x}$. Comme $x e^{-x} \\le e^{-1} < 1$ pour tout $x \\in \\mathbb{R}$, $f'(x) > 0$ : $f$ est strictement croissante sur $\\mathbb{R}$.`,
+        answer: `Asymptote $\\Delta : y = x - 1$ ; $f'(x) = 1 - x e^{-x} > 0$, donc $f$ strictement croissante sur $\\mathbb{R}$.`,
+        courseTheory: `<strong>Dérivation d'un produit et étude de signe :</strong><br/>
+• $(u \\cdot v)' = u'v + uv'$ et $(e^{-x})' = -e^{-x}$.<br/>
+• Pour étudier le signe de $f'(x) = 1 - x e^{-x}$, on peut étudier les variations de la fonction auxiliaire $g(x) = 1 - x e^{-x}$ dont le minimum est atteint en $x = 1$ et vaut $1 - e^{-1} > 0$.`,
+        detailedSteps: `<ol class="list-decimal pl-5 space-y-2">
+  <li><strong>Asymptote oblique en $+\\infty$ :</strong> On calcule la différence :
+  $$f(x) - (x - 1) = (x + 1)e^{-x} = \\frac{x}{e^x} + \\frac{1}{e^x}$$
+  Par croissances comparées, $\\lim_{x \\to +\\infty} \\frac{x}{e^x} = 0$ et $\\lim_{x \\to +\\infty} \\frac{1}{e^x} = 0$, donc $\\lim_{x \\to +\\infty} [f(x) - (x - 1)] = 0$. La droite $\\Delta : y = x - 1$ est asymptote oblique et $\\lim_{x \\to +\\infty} f(x) = +\\infty$.</li>
+  <li><strong>Calcul de $f'(x)$ :</strong>
+  $$f'(x) = 1 + \\left[1 \\cdot e^{-x} + (x + 1)(-e^{-x})\\right] = 1 + e^{-x}(1 - x - 1) = 1 - x e^{-x}$$</li>
+  <li><strong>Signe de $f'(x)$ :</strong> Si $x \\le 0$, $-x e^{-x} \\ge 0$ donc $f'(x) \\ge 1 > 0$. Si $x > 0$, la fonction $x \\mapsto x e^{-x}$ atteint son maximum en $x = 1$ qui vaut $e^{-1} \\approx 0,37 < 1$. Ainsi, pour tout $x \\in \\mathbb{R}$, $f'(x) > 0$ et $f$ est strictement croissante sur $\\mathbb{R}$.</li>
+</ol>`
+      },
+      {
+        id: "exo-13",
+        chapter: "Logarithme",
+        difficulty: "Moyen",
+        source: "Ex7C - Limites avec ln - Formes indéterminées - CORRIGE.pdf · Ex 7C.1",
+        keywords: "limite logarithme neperien ln croissance comparee zero infini",
+        title: "Limites techniques avec le logarithme népérien",
+        statement: `Déterminer les limites suivantes :
+$$\\text{a) } \\lim_{\\substack{x \\to 0 \\\\ x > 0}} x^2 \\ln(x) \\qquad \\text{b) } \\lim_{x \\to +\\infty} \\frac{\\ln(x)}{\\sqrt{x}} \\qquad \\text{c) } \\lim_{x \\to 0} \\frac{\\ln(1 + 2x)}{x}$$`,
+        simpleCorrection: `<ul>
+  <li><strong>a)</strong> Par croissance comparée en $0^+$, $\\lim_{x \\to 0^+} x^2 \\ln(x) = 0$.</li>
+  <li><strong>b)</strong> En posant $X = \\sqrt{x}$, $\\frac{\\ln(X^2)}{X} = \\frac{2\\ln(X)}{X} \\xrightarrow[X \\to +\\infty]{} 0$.</li>
+  <li><strong>c)</strong> $2 \\times \\frac{\\ln(1 + 2x)}{2x} \\xrightarrow[x \\to 0]{} 2 \\times 1 = 2$.</li>
+</ul>`,
+        answer: `$\\text{a) } 0 \\qquad \\text{b) } 0 \\qquad \\text{c) } 2$`,
+        courseTheory: `<strong>Limites de référence et croissances comparées avec $\\ln$ :</strong><br/>
+• $\\lim_{x \\to +\\infty} \\frac{\\ln(x)}{x} = 0$ et plus généralement $\\lim_{x \\to +\\infty} \\frac{\\ln(x)}{x^n} = 0$ ($n \\ge 1$).<br/>
+• $\\lim_{x \\to 0^+} x \\ln(x) = 0$ et $\\lim_{x \\to 0^+} x^n \\ln(x) = 0$ ($n \\ge 1$).<br/>
+• Nombre dérivé de $\\ln$ en $1$ : $\\lim_{h \\to 0} \\frac{\\ln(1 + h)}{h} = 1$.`,
+        detailedSteps: `<ol class="list-decimal pl-5 space-y-2">
+  <li><strong>Pour a) :</strong> C'est une forme indéterminée « $0 \\times (-\\infty)$ ». D'après le théorème des croissances comparées en $0^+$, pour tout $n \\ge 1$, $\\lim_{x \\to 0^+} x^n \\ln(x) = 0$. Donc ici la limite est $0$.</li>
+  <li><strong>Pour b) :</strong> On pose $X = \\sqrt{x}$ (soit $x = X^2$). Quand $x \\to +\\infty$, $X \\to +\\infty$ et :
+  $$\\frac{\\ln(x)}{\\sqrt{x}} = \\frac{\\ln(X^2)}{X} = 2 \\frac{\\ln(X)}{X}$$
+  Par croissance comparée, $\\lim_{X \\to +\\infty} \\frac{\\ln(X)}{X} = 0$, d'où la limite $0$.</li>
+  <li><strong>Pour c) :</strong> On écrit $\\frac{\\ln(1 + 2x)}{x} = 2 \\times \\frac{\\ln(1 + 2x)}{2x}$. En posant $h = 2x \\to 0$, on reconnaît le taux d'accroissement de $\\ln$ en $1$ : $2 \\times 1 = 2$.</li>
+</ol>`
+      },
+      {
+        id: "exo-14",
+        chapter: "Logarithme",
+        difficulty: "Difficile",
+        source: "Ex7C - Limites avec ln - Formes indéterminées - CORRIGE.pdf · Ex 7C.2",
+        keywords: "limite logarithme concours forme indeterminee factorisation infini",
+        title: "Forme indéterminée avancée avec $\\ln$ en $+\\infty$",
+        statement: `Calculer la limite suivante :
+$$\\lim_{x \\to +\\infty} \\left(\\ln(2x + 1) - \\ln(x + 3)\\right)$$`,
+        simpleCorrection: `En utilisant la propriété $\\ln(a) - \\ln(b) = \\ln\\left(\\frac{a}{b}\\right)$ pour $x > 0$ :
+$$\\ln(2x + 1) - \\ln(x + 3) = \\ln\\left(\\frac{2x + 1}{x + 3}\\right)$$
+Comme $\\lim_{x \\to +\\infty} \\frac{2x + 1}{x + 3} = 2$ et que $\\ln$ est continue en $2$, la limite vaut $\\ln(2)$.`,
+        answer: `$\\lim_{x \\to +\\infty} \\left(\\ln(2x + 1) - \\ln(x + 3)\\right) = \\ln(2)$`,
+        courseTheory: `<strong>Propriétés algébriques du logarithme et composition :</strong><br/>
+• Pour tous réels strictement positifs $a$ et $b$, $\\ln(a) - \\ln(b) = \\ln\\left(\\frac{a}{b}\\right)$.<br/>
+• Si $\\lim_{x \\to +\\infty} u(x) = \\ell > 0$, alors par continuité de $\\ln$ sur $]0 ; +\\infty[$, $\\lim_{x \\to +\\infty} \\ln(u(x)) = \\ln(\\ell)$.`,
+        detailedSteps: `<ol class="list-decimal pl-5 space-y-2">
+  <li><strong>Forme indéterminée :</strong> Quand $x \\to +\\infty$, $\\ln(2x + 1) \\to +\\infty$ et $\\ln(x + 3) \\to +\\infty$ (forme « $+\\infty - \\infty$ »).</li>
+  <li><strong>Transformation algébrique :</strong> Pour tout $x > 0$, $2x + 1 > 0$ et $x + 3 > 0$, donc :
+  $$\\ln(2x + 1) - \\ln(x + 3) = \\ln\\left(\\frac{2x + 1}{x + 3}\\right)$$</li>
+  <li><strong>Limite du quotient intérieur :</strong>
+  $$\\frac{2x + 1}{x + 3} = \\frac{x\\left(2 + \\frac{1}{x}\\right)}{x\\left(1 + \\frac{3}{x}\\right)} = \\frac{2 + \\frac{1}{x}}{1 + \\frac{3}{x}} \\xrightarrow[x \\to +\\infty]{} 2$$</li>
+  <li><strong>Composition par $\\ln$ :</strong> La fonction $\\ln$ étant continue en $2$, on conclut que la limite est $\\ln(2)$.</li>
+</ol>`
+      },
+      {
+        id: "exo-15",
+        chapter: "Suites et exp",
+        difficulty: "Moyen",
+        source: "Ex8C - Exercices sur les suites et exponentielles - CORRIGE.pdf · Ex 8C.2",
+        keywords: "suite geometrique exponentielle somme limite convergence",
+        title: "Suite géométrique avec exponentielle et somme de termes",
+        statement: `On considère la suite $(u_n)$ définie pour tout entier naturel $n$ par :
+$$u_n = 5 e^{-0,2n}$$
+1. Montrer que $(u_n)$ est une suite géométrique dont on précisera la raison et le premier terme.<br/>
+2. Déterminer $\\lim_{n \\to +\\infty} u_n$, puis la limite de la somme $S_n = u_0 + u_1 + \\dots + u_n$.`,
+        simpleCorrection: `1. $u_{n+1} = 5 e^{-0,2(n+1)} = e^{-0,2} \\cdot 5 e^{-0,2n} = e^{-0,2} u_n$. C'est une suite géométrique de premier terme $u_0 = 5$ et de raison $q = e^{-0,2}$.<br/>
+2. Comme $0 < e^{-0,2} < 1$, $\\lim_{n \\to +\\infty} u_n = 0$ et $\\lim_{n \\to +\\infty} S_n = \\frac{5}{1 - e^{-0,2}}$.`,
+        answer: `Suite géométrique de raison $q = e^{-0,2}$, $\\lim_{n \\to +\\infty} u_n = 0$ et $\\lim_{n \\to +\\infty} S_n = \\frac{5}{1 - e^{-0,2}}$.`,
+        courseTheory: `<strong>Suites géométriques et exponentielle :</strong><br/>
+• Pour tout $a \\in \\mathbb{R}$, $e^{a(n+1)} = e^a \\times e^{an}$ : la suite $(e^{an})$ est géométrique de raison $q = e^a$.<br/>
+• Si $-1 < q < 1$, alors $\\lim_{n \\to +\\infty} q^n = 0$ et $\\sum_{k=0}^{n} u_0 q^k = u_0 \\frac{1 - q^{n+1}}{1 - q} \\xrightarrow[n \\to +\\infty]{} \\frac{u_0}{1 - q}$.`,
+        detailedSteps: `<ol class="list-decimal pl-5 space-y-2">
+  <li><strong>Nature de la suite :</strong> Pour tout $n \\in \\mathbb{N}$ :
+  $$u_{n+1} = 5 e^{-0,2n - 0,2} = e^{-0,2} \\times \\left(5 e^{-0,2n}\\right) = e^{-0,2} u_n$$
+  La suite $(u_n)$ est donc géométrique de raison $q = e^{-0,2}$ et de premier terme $u_0 = 5 e^0 = 5$.</li>
+  <li><strong>Limite de $(u_n)$ :</strong> Comme $-0,2 < 0$, on a $0 < e^{-0,2} < 1$, d'où $\\lim_{n \\to +\\infty} (e^{-0,2})^n = 0$ et $\\lim_{n \\to +\\infty} u_n = 0$.</li>
+  <li><strong>Limite de $S_n$ :</strong> La somme des $n + 1$ premiers termes vaut :
+  $$S_n = 5 \\times \\frac{1 - \\left(e^{-0,2}\\right)^{n+1}}{1 - e^{-0,2}}$$
+  Comme $\\lim_{n \\to +\\infty} (e^{-0,2})^{n+1} = 0$, on obtient $\\lim_{n \\to +\\infty} S_n = \\frac{5}{1 - e^{-0,2}}$.</li>
+</ol>`
+      },
+      {
+        id: "exo-16",
+        chapter: "Suites et exp",
+        difficulty: "Difficile",
+        source: "Ex8C - Exercices sur les suites et exponentielles - CORRIGE.pdf · Ex 8C.4",
+        keywords: "suite recurrence recurrence croissante majoree limite point fixe exponentielle",
+        title: "Suite récurrente avec exponentielle, récurrence et convergence",
+        statement: `Soit $(u_n)$ la suite définie par $u_0 = 0$ et, pour tout $n \\in \\mathbb{N}$, $u_{n+1} = u_n + e^{-u_n}$.<br/>
+1. Démontrer par récurrence que pour tout $n \\in \\mathbb{N}$, $u_n \\ge 0$, puis étudier le sens de variation de $(u_n)$.<br/>
+2. Démontrer par l'absurde que $(u_n)$ n'est pas majorée, puis en déduire $\\lim_{n \\to +\\infty} u_n$.`,
+        simpleCorrection: `1. Par récurrence, $u_0 = 0 \\ge 0$, et si $u_n \\ge 0$ alors $u_{n+1} = u_n + e^{-u_n} > 0$. De plus, $u_{n+1} - u_n = e^{-u_n} > 0$, donc $(u_n)$ est strictement croissante.<br/>
+2. Si $(u_n)$ était majorée, étant croissante elle convergerait vers $\\ell \\ge 0$ vérifiant $\\ell = \\ell + e^{-\\ell} \\iff e^{-\\ell} = 0$, impossible. Donc $\\lim_{n \\to +\\infty} u_n = +\\infty$.`,
+        answer: `$(u_n)$ est strictement croissante, non majorée et $\\lim_{n \\to +\\infty} u_n = +\\infty$.`,
+        courseTheory: `<strong>Théorème de convergence monotone et théorème du point fixe :</strong><br/>
+• Toute suite croissante et non majorée diverge vers $+\\infty$.<br/>
+• Si une suite récurrente $u_{n+1} = f(u_n)$ avec $f$ continue converge vers un réel $\\ell$, alors $\\ell$ vérifie nécessairement $f(\\ell) = \\ell$.`,
+        detailedSteps: `<ol class="list-decimal pl-5 space-y-2">
+  <li><strong>Récurrence et monotonie :</strong>
+  <br/>• <em>Initialisation :</em> $u_0 = 0 \\ge 0$.
+  <br/>• <em>Hérédité :</em> Supposons $u_n \\ge 0$ pour un entier $n$. Comme $e^{-u_n} > 0$, on a $u_{n+1} = u_n + e^{-u_n} > 0 \\ge 0$.
+  <br/>• <em>Variations :</em> Pour tout $n \\in \\mathbb{N}$, $u_{n+1} - u_n = e^{-u_n} > 0$, donc $(u_n)$ est strictement croissante.</li>
+  <li><strong>Raisonnement par l'absurde :</strong> Supposons $(u_n)$ majorée. Étant croissante et majorée, $(u_n)$ converge vers une limite finie $\\ell \\in \\mathbb{R}$. La fonction $x \\mapsto x + e^{-x}$ étant continue sur $\\mathbb{R}$, par passage à la limite dans $u_{n+1} = u_n + e^{-u_n}$, on obtient $\\ell = \\ell + e^{-\\ell}$, soit $e^{-\\ell} = 0$, ce qui est absurde car l'exponentielle ne s'annule jamais.</li>
+  <li><strong>Conclusion :</strong> La suite $(u_n)$ est croissante et non majorée, donc $\\lim_{n \\to +\\infty} u_n = +\\infty$.</li>
+</ol>`
+      },
+      {
+        id: "exo-17",
+        chapter: "TVI et équations f(x)=k",
+        difficulty: "Facile",
+        source: "Ex 1A - Équation f(x)= k avec le TVI - CORRIGE.pdf · Ex 1A.3",
+        keywords: "tvi theoreme des valeurs intermediaires solution unique encadrement",
+        title: "Existence, unicité et valeur approchée par le corollaire du TVI",
+        statement: `Soit $f$ la fonction définie sur $[1 ; 2]$ par $f(x) = x^3 - 1$.<br/>
+1. Montrer que l'équation $f(x) = 3$ admet une unique solution $x_0$ dans $[1 ; 2]$.<br/>
+2. Donner une valeur approchée de $x_0$ à $10^{-2}$ près.`,
+        simpleCorrection: `1. $f$ est continue et strictement croissante sur $[1 ; 2]$ ($f'(x) = 3x^2 > 0$ sur $[1 ; 2]$). Comme $f(1) = 0$ et $f(2) = 7$, avec $3 \\in [0 ; 7]$, d'après le corollaire du TVI, l'équation $f(x) = 3$ admet une unique solution $x_0 \\in [1 ; 2]$.<br/>
+2. Par balayage à la calculatrice, $f(1,58) \\approx 2,944 < 3$ et $f(1,59) \\approx 3,019 > 3$, donc $x_0 \\approx 1,59$.`,
+        answer: `Unique solution $x_0 \\in [1 ; 2]$ avec $1,58 < x_0 < 1,59$ (soit $x_0 \\approx 1,59$).`,
+        courseTheory: `<strong>Corollaire du Théorème des Valeurs Intermédiaires (TVI) :</strong><br/>
+Si une fonction $f$ est <strong>continue</strong> et <strong>strictement monotone</strong> sur un intervalle $[a ; b]$, alors pour tout réel $k$ compris entre $f(a)$ et $f(b)$, l'équation $f(x) = k$ admet une <strong>unique</strong> solution dans $[a ; b]$.`,
+        detailedSteps: `<ol class="list-decimal pl-5 space-y-2">
+  <li><strong>Continuité et stricte monotonie :</strong> $f$ est une fonction polynôme, donc continue et dérivable sur $[1 ; 2]$. Pour tout $x \\in [1 ; 2]$, $f'(x) = 3x^2 \\ge 3 > 0$, donc $f$ est strictement croissante sur $[1 ; 2]$.</li>
+  <li><strong>Images des bornes :</strong> On calcule $f(1) = 1^3 - 1 = 0$ et $f(2) = 2^3 - 1 = 7$. On a bien $f(1) < 3 < f(2)$.</li>
+  <li><strong>Application du corollaire du TVI :</strong> D'après le corollaire du théorème des valeurs intermédiaires, il existe un unique réel $x_0 \\in [1 ; 2]$ tel que $f(x_0) = 3$.</li>
+  <li><strong>Encadrement à $10^{-2}$ près :</strong> À l'aide d'un tableau de valeurs avec un pas de $0,01$, on trouve $f(1,58) = 2,944312 < 3$ et $f(1,59) = 3,019679 > 3$, d'où $1,58 < x_0 < 1,59$.</li>
+</ol>`
+      },
+      {
+        id: "exo-18",
+        chapter: "TVI et équations f(x)=k",
+        difficulty: "Moyen",
+        source: "Ex 2A - Exercices sur le TVI - CORRIGE.pdf · Ex 2A.2",
+        keywords: "tvi etude complete derivee encadrement parametre k",
+        title: "Étude de fonction, TVI et discussion selon $k$",
+        statement: `Soit $f$ la fonction définie sur $\\mathbb{R}$ par $f(x) = x^3 - 3x + 1$.<br/>
+1. Étudier les variations de $f$ sur $\\mathbb{R}$ et calculer ses extremums locaux.<br/>
+2. Déterminer le nombre de solutions de l'équation $f(x) = 0$ sur $\\mathbb{R}$ et encadrer chaque solution à $10^{-1}$ près.`,
+        simpleCorrection: `1. $f'(x) = 3x^2 - 3 = 3(x - 1)(x + 1)$ : $f$ est croissante sur $]-\\infty ; -1]$ (maximum $f(-1) = 3$), décroissante sur $[-1 ; 1]$ (minimum $f(1) = -1$) et croissante sur $[1 ; +\\infty[$.<br/>
+2. Par le corollaire du TVI sur chacun des trois intervalles monotones, $f(x) = 0$ admet **3 solutions distinctes** : $\\alpha_1 \\in [-1,9 ; -1,8]$, $\\alpha_2 \\in [0,3 ; 0,4]$ et $\\alpha_3 \\in [1,5 ; 1,6]$.`,
+        answer: `3 solutions : $\\alpha_1 \\approx -1,88$, $\\alpha_2 \\approx 0,35$ et $\\alpha_3 \\approx 1,53$.`,
+        courseTheory: `<strong>TVI sur une fonction non monotone par morceaux :</strong><br/>
+Lorsque $f$ n'est pas monotone sur l'intervalle entier, on découpe l'étude sur chaque intervalle où $f$ est continue et strictement monotone, puis on vérifie si $0$ appartient à l'image de chaque intervalle.`,
+        detailedSteps: `<ol class="list-decimal pl-5 space-y-2">
+  <li><strong>Variations :</strong> $f'(x) = 3(x^2 - 1)$ s'annule en $-1$ et $1$. On a $f(-1) = 3 > 0$ et $f(1) = -1 < 0$.</li>
+  <li><strong>Sur $]-\\infty ; -1]$ :</strong> $f$ est continue et strictement croissante de $-\\infty$ à $3$, donc une unique solution $\\alpha_1 < -1$, avec $f(-1,9) \\approx -0,16 < 0$ et $f(-1,8) \\approx 0,57 > 0$.</li>
+  <li><strong>Sur $[-1 ; 1]$ :</strong> $f$ est continue et strictement décroissante de $3$ à $-1$, donc une unique solution $\\alpha_2 \\in ]-1 ; 1[$, avec $f(0,3) = 0,127 > 0$ et $f(0,4) = -0,136 < 0$.</li>
+  <li><strong>Sur $[1 ; +\\infty[$ :</strong> $f$ est continue et strictement croissante de $-1$ à $+\\infty$, donc une unique solution $\\alpha_3 > 1$, avec $f(1,5) = -0,125 < 0$ et $f(1,6) = 0,296 > 0$.</li>
+</ol>`
+      },
+      {
+        id: "exo-19",
+        chapter: "TVI et équations f(x)=k",
+        difficulty: "Moyen",
+        source: "Ex 3A - Problèmes sur le TVI - CORRIGE.pdf · Ex 3A.1",
+        keywords: "tvi fonction auxiliaire signe polynome encadrement image",
+        title: "Fonction auxiliaire, signe via le TVI et encadrement d'image",
+        statement: `On considère la fonction $P$ définie sur $\\mathbb{R}$ par $P(x) = -x^3 - 3x + 2$.<br/>
+1. Démontrer que l'équation $P(x) = 0$ admet une unique solution $\\alpha$ sur $\\mathbb{R}$ et vérifier que $0,5 < \\alpha < 0,6$.<br/>
+2. En déduire le signe de $P(x)$ sur $\\mathbb{R}$.`,
+        simpleCorrection: `1. $P'(x) = -3x^2 - 3 = -3(x^2 + 1) < 0$ sur $\\mathbb{R}$. $P$ est continue et strictement décroissante sur $\\mathbb{R}$ avec $\\lim_{x \\to -\\infty} P(x) = +\\infty$ et $\\lim_{x \\to +\\infty} P(x) = -\\infty$. Par le corollaire du TVI, $P(x) = 0$ admet une unique solution $\\alpha$. Comme $P(0,5) = 0,375 > 0$ et $P(0,6) = -0,016 < 0$, $0,5 < \\alpha < 0,6$.<br/>
+2. $P(x) > 0$ sur $]-\\infty ; \\alpha[$, $P(\\alpha) = 0$, et $P(x) < 0$ sur $]\\alpha ; +\\infty[$.`,
+        answer: `$0,5 < \\alpha < 0,6$ ; $P(x) > 0$ pour $x < \\alpha$ et $P(x) < 0$ pour $x > \\alpha$.`,
+        courseTheory: `<strong>Extension du corollaire du TVI à un intervalle ouvert ou infini :</strong><br/>
+Si $f$ est continue et strictement décroissante sur $\\mathbb{R}$ avec $\\lim_{x \\to -\\infty} f(x) = +\\infty$ et $\\lim_{x \\to +\\infty} f(x) = -\\infty$, alors l'équation $f(x) = 0$ admet une unique solution $\\alpha \\in \\mathbb{R}$. De plus, comme $f$ est décroissante, $f(x) > 0 \\iff x < \\alpha$.`,
+        detailedSteps: `<ol class="list-decimal pl-5 space-y-2">
+  <li><strong>Variations de $P$ :</strong> $P$ est dérivable sur $\\mathbb{R}$ et $P'(x) = -3x^2 - 3 = -3(x^2 + 1)$. Pour tout $x \\in \\mathbb{R}$, $x^2 + 1 \\ge 1 > 0$, donc $P'(x) < 0$. $P$ est donc continue et strictement décroissante sur $\\mathbb{R}$.</li>
+  <li><strong>Limites et TVI :</strong> $\\lim_{x \\to -\\infty} P(x) = +\\infty$ et $\\lim_{x \\to +\\infty} P(x) = -\\infty$. Comme $0 \\in ]-\\infty ; +\\infty[$, le corollaire du TVI assure l'existence et l'unicité de $\\alpha \\in \\mathbb{R}$ tel que $P(\\alpha) = 0$.</li>
+  <li><strong>Encadrement :</strong> $P(0,5) = -0,125 - 1,5 + 2 = 0,375 > 0$ et $P(0,6) = -0,216 - 1,8 + 2 = -0,016 < 0$. Puisque $P(0,6) < P(\\alpha) < P(0,5)$ et que $P$ est strictement décroissante, on a $0,5 < \\alpha < 0,6$.</li>
+  <li><strong>Signe de $P(x)$ :</strong> Par stricte décroissance, si $x < \\alpha$ alors $P(x) > P(\\alpha) = 0$, et si $x > \\alpha$ alors $P(x) < 0$.</li>
+</ol>`
+      },
+      {
+        id: "exo-20",
+        chapter: "TVI et équations f(x)=k",
+        difficulty: "Difficile",
+        source: "Ex 4A - Problèmes sur le TVI avec l'exponentielle - CORRIGE.pdf · Ex 4A.1",
+        keywords: "tvi exponentielle tangente parallele droite equation f(x)=x+m",
+        title: "TVI, exponentielle, tangente et équation $f(x) = x + m$",
+        statement: `Soit $f$ la fonction définie sur $\\mathbb{R}$ par $f(x) = x + 2 - e^{-x}$.<br/>
+1. Étudier les limites de $f$ en $-\\infty$ et $+\\infty$, puis montrer que la droite $\\mathcal{D} : y = x + 2$ est asymptote oblique à $\\mathcal{C}_f$ en $+\\infty$.<br/>
+2. Montrer que l'équation $f(x) = 0$ admet une unique solution $\\alpha$ sur $\\mathbb{R}$ et encadrer $\\alpha$ à $10^{-1}$ près.`,
+        simpleCorrection: `1. $\\lim_{x \\to -\\infty} f(x) = -\\infty$ et $\\lim_{x \\to +\\infty} f(x) = +\\infty$. Comme $f(x) - (x + 2) = -e^{-x} \\xrightarrow[x \\to +\\infty]{} 0$, $\\mathcal{D} : y = x + 2$ est asymptote oblique en $+\\infty$.<br/>
+2. $f'(x) = 1 + e^{-x} > 0$ sur $\\mathbb{R}$ : $f$ est continue et strictement croissante sur $\\mathbb{R}$, donc $f(x) = 0$ a une unique solution $\\alpha$. Comme $f(-0,6) \\approx -0,42 < 0$ et $f(-0,5) \\approx -0,15 < 0$... en testant : $f(-0,4) = 1,6 - e^{0,4} \\approx 0,11 > 0$ et $f(-0,5) = 1,5 - e^{0,5} \\approx -0,15 < 0$, donc $-0,5 < \\alpha < -0,4$.`,
+        answer: `Asymptote $y = x + 2$ en $+\\infty$ ; unique solution $\\alpha \\in ]-0,5 ; -0,4[$.`,
+        courseTheory: `<strong>Asymptote oblique et TVI sur $\\mathbb{R}$ :</strong><br/>
+Une fonction strictement croissante et continue sur $\\mathbb{R}$ dont l'image est $\\mathbb{R}$ prend exactement une fois toute valeur réelle $k$.`,
+        detailedSteps: `<ol class="list-decimal pl-5 space-y-2">
+  <li><strong>Limites et asymptote :</strong> En $+\\infty$, $e^{-x} \\to 0$ donc $\\lim_{x \\to +\\infty} f(x) = +\\infty$ et $f(x) - (x + 2) = -e^{-x} \\to 0$. En $-\\infty$, $f(x) = e^{-x}(x e^x + 2 e^x - 1) \\to -\\infty$ car $e^{-x} \\to +\\infty$ et $x e^x \\to 0$.</li>
+  <li><strong>Stricte croissance :</strong> $f'(x) = 1 + e^{-x} > 0$ sur $\\mathbb{R}$, donc $f$ est continue et strictement croissante sur $\\mathbb{R}$.</li>
+  <li><strong>TVI et encadrement :</strong> $0 \\in ]-\\infty ; +\\infty[$, donc $f(x) = 0$ admet une unique solution $\\alpha$. On a $f(-0,5) = 1,5 - e^{0,5} \\approx 1,5 - 1,6487 = -0,1487 < 0$ et $f(-0,4) = 1,6 - e^{0,4} \\approx 1,6 - 1,4918 = +0,1082 > 0$, soit $-0,5 < \\alpha < -0,4$.</li>
+</ol>`
+      },
+      {
+        id: "exo-21",
+        chapter: "TVI et équations f(x)=k",
+        difficulty: "Difficile",
+        source: "Ex 5A - Problèmes sur le TVI avec l'exponentielle - CORRIGE.pdf · Ex 5A.1",
+        keywords: "tvi exponentielle fonction auxiliaire dichotomie limite quotient",
+        title: "Problème combinant exponentielle, fonction auxiliaire et TVI",
+        statement: `On considère la fonction $f$ définie sur $\\mathbb{R}$ par $f(x) = \\frac{e^{x^2 + 3}}{x^2 - 5x + 8}$ et la fonction auxiliaire $g(x) = 2x^3 - 10x^2 + 14x + 5$.<br/>
+1. Justifier que $f$ est définie sur $\\mathbb{R}$ et déterminer $\\lim_{x \\to +\\infty} f(x)$.<br/>
+2. Sachant que $g$ s'annule uniquement en $\\alpha \\approx -0,292$ et que $f'(x) = \\frac{e^{x^2 + 3} g(x)}{(x^2 - 5x + 8)^2}$, dresser le tableau de variations de $f$.`,
+        simpleCorrection: `1. Pour $x^2 - 5x + 8$, $\\Delta = (-5)^2 - 4(1)(8) = -7 < 0$, donc le dénominateur ne s'annule jamais. En écrivant $f(x) = \\frac{e^{x^2+3}}{x^2+3} \\times \\frac{x^2+3}{x^2-5x+8}$, par croissances comparées $\\lim_{x \\to +\\infty} f(x) = +\\infty$.<br/>
+2. $f'(x)$ est du signe de $g(x)$ : $f$ est décroissante sur $]-\\infty ; \\alpha]$ et croissante sur $[\\alpha ; +\\infty[$, avec un minimum en $\\alpha$ valant $f(\\alpha) \\approx 2,29$.`,
+        answer: `$D_f = \\mathbb{R}$, $\\lim_{x \\to \\pm\\infty} f(x) = +\\infty$, minimum global en $\\alpha \\approx -0,292$ ($f(\\alpha) \\approx 2,29$).`,
+        courseTheory: `<strong>Composition de croissances comparées :</strong><br/>
+Si $\\lim_{x \\to +\\infty} u(x) = +\\infty$, alors en posant $X = u(x)$, on obtient :
+$$\\lim_{x \\to +\\infty} \\frac{e^{u(x)}}{u(x)} = \\lim_{X \\to +\\infty} \\frac{e^X}{X} = +\\infty$$`,
+        detailedSteps: `<ol class="list-decimal pl-5 space-y-2">
+  <li><strong>Domaine de définition :</strong> Le discriminant du trinôme $x^2 - 5x + 8$ vaut $\\Delta = 25 - 32 = -7 < 0$. Le dénominateur est donc strictement positif sur $\\mathbb{R}$ et $D_f = \\mathbb{R}$.</li>
+  <li><strong>Limite en $+\\infty$ :</strong> On réécrit $f(x)$ sous la forme :
+  $$f(x) = \\frac{e^{x^2 + 3}}{x^2 + 3} \\times \\frac{x^2 + 3}{x^2 - 5x + 8}$$
+  En posant $X = x^2 + 3 \\to +\\infty$, $\\lim_{X \\to +\\infty} \\frac{e^X}{X} = +\\infty$. Par ailleurs, $\\lim_{x \\to +\\infty} \\frac{x^2 + 3}{x^2 - 5x + 8} = 1$. Par produit, $\\lim_{x \\to +\\infty} f(x) = +\\infty$ (et de même en $-\\infty$).</li>
+  <li><strong>Variations de $f$ :</strong> Pour tout $x \\in \\mathbb{R}$, $e^{x^2 + 3} > 0$ et $(x^2 - 5x + 8)^2 > 0$. Ainsi $f'(x)$ a le même signe que $g(x)$ : négatif sur $]-\\infty ; \\alpha[$ et positif sur $]\\alpha ; +\\infty[$. $f$ admet donc un minimum global en $\\alpha \\approx -0,292$ égal à $f(\\alpha) \\approx 2,29$.</li>
+</ol>`
+      },
+      {
+        id: "exo-22",
+        chapter: "Dérivation et convexité",
+        difficulty: "Moyen",
+        source: "Dérivation et convexité · Terminale Spé",
+        keywords: "convexite point d inflexion derivee seconde tangente position",
+        title: "Étude de la convexité et point d'inflexion",
+        statement: `Soit $f$ la fonction définie sur $\\mathbb{R}$ par $f(x) = (x - 1)e^x$.<br/>
+1. Calculer $f'(x)$ puis $f''(x)$.<br/>
+2. Étudier la convexité de $f$ sur $\\mathbb{R}$ et préciser les coordonnées du point d'inflexion de $\\mathcal{C}_f$.`,
+        simpleCorrection: `1. $f'(x) = x e^x$ et $f''(x) = (x + 1)e^x$.<br/>
+2. Comme $e^x > 0$, $f''(x)$ est du signe de $x + 1$ : $f$ est convexe sur $[-1 ; +\\infty[$, concave sur $]-\\infty ; -1]$ et admet un point d'inflexion en $I(-1 ; -2e^{-1})$.`,
+        answer: `$f$ concave sur $]-\\infty ; -1]$, convexe sur $[-1 ; +\\infty[$, point d'inflexion en $\\left(-1 ; -\\frac{2}{e}\\right)$.`,
+        courseTheory: `<strong>Convexité et dérivée seconde :</strong><br/>
+Sur un intervalle où $f$ est deux fois dérivable :<br/>
+• Si $f''(x) \\ge 0$, $f$ est convexe ($\\mathcal{C}_f$ est au-dessus de ses tangentes).<br/>
+• Si $f''(x) \\le 0$, $f$ est concave ($\\mathcal{C}_f$ est en dessous de ses tangentes).<br/>
+• Si $f''$ change de signe en $a$ en s'annulant, $(a ; f(a))$ est un point d'inflexion.`,
+        detailedSteps: `<ol class="list-decimal pl-5 space-y-2">
+  <li><strong>Dérivées première et seconde :</strong>
+  $$f'(x) = 1 \\cdot e^x + (x - 1)e^x = x e^x$$
+  $$f''(x) = 1 \\cdot e^x + x e^x = (x + 1)e^x$$</li>
+  <li><strong>Signe de $f''(x)$ :</strong> Pour tout $x \\in \\mathbb{R}$, $e^x > 0$. Donc $f''(x) \\ge 0 \\iff x + 1 \\ge 0 \\iff x \\ge -1$.</li>
+  <li><strong>Conclusion et point d'inflexion :</strong> $f$ est concave sur $]-\\infty ; -1]$ et convexe sur $[-1 ; +\\infty[$. Comme $f''$ s'annule et change de signe en $-1$, le point $I(-1 ; f(-1)) = \\left(-1 ; -\\frac{2}{e}\\right)$ est un point d'inflexion.</li>
+</ol>`
+      },
+      {
+        id: "exo-23",
+        chapter: "Primitives et intégrales",
+        difficulty: "Moyen",
+        source: "Intégration et primitives · Terminale Spé",
+        keywords: "integrale primitive aire valeur moyenne exponentielle",
+        title: "Calcul d'intégrale et valeur moyenne",
+        statement: `Calculer l'intégrale suivante ainsi que la valeur moyenne de la fonction $x \\mapsto 2x e^{x^2}$ sur $[0 ; 1]$ :
+$$I = \\int_0^1 2x e^{x^2}\\,\\mathrm{d}x$$`,
+        simpleCorrection: `La fonction $F(x) = e^{x^2}$ est une primitive de $f(x) = 2x e^{x^2}$ sur $\\mathbb{R}$.<br/>
+Ainsi $I = [e^{x^2}]_0^1 = e^1 - e^0 = e - 1$, et la valeur moyenne sur $[0 ; 1]$ vaut $\\frac{1}{1 - 0} I = e - 1$.`,
+        answer: `$I = e - 1 \\quad \\text{et} \\quad \\mu = e - 1$.`,
+        courseTheory: `<strong>Primitive d'une forme $u' e^u$ et valeur moyenne :</strong><br/>
+• Si $u$ est dérivable sur un intervalle, une primitive de $u' e^u$ est $e^u$.<br/>
+• La valeur moyenne d'une fonction continue $f$ sur $[a ; b]$ ($a < b$) est $\\mu = \\frac{1}{b - a} \\int_a^b f(x)\\,\\mathrm{d}x$.`,
+        detailedSteps: `<ol class="list-decimal pl-5 space-y-2">
+  <li><strong>Recherche d'une primitive :</strong> On pose $u(x) = x^2$. On a $u'(x) = 2x$, donc l'intégrande est de la forme $u'(x) e^{u(x)}$. Une primitive est $F(x) = e^{x^2}$.</li>
+  <li><strong>Calcul de l'intégrale :</strong>
+  $$I = F(1) - F(0) = e^{1^2} - e^{0^2} = e - 1$$</li>
+  <li><strong>Valeur moyenne :</strong> Sur $[0 ; 1]$, l'amplitude vaut $1 - 0 = 1$, donc $\\mu = \\frac{1}{1 - 0}(e - 1) = e - 1$.</li>
+</ol>`
+      },
+      {
+        id: "exo-24",
+        chapter: "Géométrie dans l'espace",
+        difficulty: "Moyen",
+        source: "Géométrie dans l'espace · Terminale Spé",
+        keywords: "vecteur normal plan representation parametrique droite intersection",
+        title: "Équation cartésienne d'un plan et intersection avec une droite",
+        statement: `Dans un repère orthonormé $(O ; \\vec{i}, \\vec{j}, \\vec{k})$, soit le plan $\\mathcal{P}$ passant par $A(1 ; 2 ; -1)$ et de vecteur normal $\\vec{n}(2 ; -1 ; 3)$, et la droite $\\mathcal{D}$ de représentation paramétrique :
+$$\\begin{cases} x = 1 + t \\\\ y = -t \\\\ z = 2 + t \\end{cases}, \\quad t \\in \\mathbb{R}$$
+1. Déterminer une équation cartésienne de $\\mathcal{P}$.<br/>
+2. Déterminer les coordonnées du point d'intersection $H$ de $\\mathcal{D}$ et $\\mathcal{P}$.`,
+        simpleCorrection: `1. $2(x - 1) - 1(y - 2) + 3(z + 1) = 0 \\iff 2x - y + 3z + 3 = 0$.<br/>
+2. En substituant dans l'équation de $\\mathcal{P}$ : $2(1 + t) - (-t) + 3(2 + t) + 3 = 0 \\iff 6t + 11 = 0 \\iff t = -\\frac{11}{6}$, d'où $H\\left(-\\frac{5}{6} ; \\frac{11}{6} ; \\frac{1}{6}\\right)$.`,
+        answer: `Plan $\\mathcal{P} : 2x - y + 3z + 3 = 0$ ; point $H\\left(-\\frac{5}{6} ; \\frac{11}{6} ; \\frac{1}{6}\\right)$.`,
+        courseTheory: `<strong>Vecteur normal et intersection droite-plan :</strong><br/>
+• Un plan de vecteur normal $\\vec{n}(a ; b ; c)$ a une équation de la forme $ax + by + cz + d = 0$.<br/>
+• Pour trouver l'intersection d'une droite et d'un plan, on injecte les expressions paramétriques $(x(t), y(t), z(t))$ dans l'équation cartésienne du plan.`,
+        detailedSteps: `<ol class="list-decimal pl-5 space-y-2">
+  <li><strong>Équation cartésienne de $\\mathcal{P}$ :</strong> Un point $M(x ; y ; z)$ appartient à $\\mathcal{P}$ si et seulement si $\\overrightarrow{AM} \\cdot \\vec{n} = 0$, soit :
+  $$2(x - 1) - (y - 2) + 3(z + 1) = 0 \\iff 2x - 2 - y + 2 + 3z + 3 = 0 \\iff 2x - y + 3z + 3 = 0$$</li>
+  <li><strong>Recherche du paramètre $t$ :</strong> On remplace $x$, $y$ et $z$ dans l'équation de $\\mathcal{P}$ :
+  $$2(1 + t) - (-t) + 3(2 + t) + 3 = 0 \\iff 2 + 2t + t + 6 + 3t + 3 = 0 \\iff 6t + 11 = 0 \\iff t = -\\frac{11}{6}$$</li>
+  <li><strong>Coordonnées de $H$ :</strong> Pour $t = -\\frac{11}{6}$, $x = 1 - \\frac{11}{6} = -\\frac{5}{6}$, $y = \\frac{11}{6}$ et $z = 2 - \\frac{11}{6} = \\frac{1}{6}$.</li>
+</ol>`
+      },
+      {
+        id: "exo-25",
+        chapter: "Probabilités et loi binomiale",
+        difficulty: "Facile",
+        source: "Probabilités conditionnelles et schéma de Bernoulli · Terminale Spé",
+        keywords: "loi binomiale esperance probabilite conditionnelle evenement contraire",
+        title: "Schéma de Bernoulli, loi binomiale et espérance",
+        statement: `On répète $n = 8$ fois de manière indépendante une expérience aléatoire à deux issues : un succès de probabilité $p = 0,25$ ou un échec. On note $X$ la variable aléatoire comptant le nombre de succès.<br/>
+1. Préciser la loi de $X$ et calculer son espérance $\\mathbb{E}(X)$.<br/>
+2. Exprimer en fonction de $p$ la probabilité $P(X \\ge 1)$, puis calculer sa valeur arrondie à $10^{-3}$.`,
+        simpleCorrection: `1. $X$ suit la loi binomiale $\\mathcal{B}(8 ; 0,25)$, d'espérance $\\mathbb{E}(X) = n p = 8 \\times 0,25 = 2$.<br/>
+2. $P(X \\ge 1) = 1 - P(X = 0) = 1 - 0,75^8 \\approx 0,8998 \\approx 0,900$.`,
+        answer: `$X \\sim \\mathcal{B}(8 ; 0,25)$, $\\mathbb{E}(X) = 2$ et $P(X \\ge 1) = 1 - 0,75^8 \\approx 0,900$.`,
+        courseTheory: `<strong>Loi binomiale $\\mathcal{B}(n ; p)$ :</strong><br/>
+• Espérance : $\\mathbb{E}(X) = np$.<br/>
+• Formule des probabilités : $P(X = k) = \\binom{n}{k} p^k (1 - p)^{n-k}$ pour tout $0 \\le k \\le n$.<br/>
+• Événement contraire : $P(X \\ge 1) = 1 - P(X = 0) = 1 - (1 - p)^n$.`,
+        detailedSteps: `<ol class="list-decimal pl-5 space-y-2">
+  <li><strong>Loi et espérance :</strong> Il s'agit de $8$ épreuves de Bernoulli identiques et indépendantes de paramètre $p = 0,25$. Ainsi $X \\sim \\mathcal{B}(8 ; 0,25)$ et $\\mathbb{E}(X) = 8 \\times 0,25 = 2$.</li>
+  <li><strong>Calcul de $P(X \\ge 1)$ :</strong> L'événement contraire de $\{X \\ge 1\}$ est $\{X = 0\}$.
+  $$P(X \\ge 1) = 1 - P(X = 0) = 1 - \\binom{8}{0} (0,25)^0 (0,75)^8 = 1 - 0,75^8$$
+  À la calculatrice, $0,75^8 \\approx 0,10011$, soit $P(X \\ge 1) \\approx 0,900$ à $10^{-3}$ près.</li>
+</ol>`
+      }
+    ];
+
+    const FAVORITES_STORAGE_KEY = "clarity_in_math_favorites_v1";
+    const CATALOG_JSON_URL = "./catalogue_limites_tvi.json";
+    const FULL_BANK_JSON_URL = "./banque_exercices.json";
+
+    function buildMathaleaUrl(exo) {
+      const text = normalizeText(`${exo.chapter || ""} ${exo.title || ""} ${exo.keywords || ""}`);
+      let id = "TcL10";
+      if (text.includes("recurrence") || text.includes("suite")) {
+        id = "TcS10";
+      } else if (text.includes("logarithme")) {
+        id = "TcF20";
+      } else if (text.includes("exponentielle")) {
+        id = "TcF10";
+      } else if (text.includes("tvi") || text.includes("valeurs intermediaires")) {
+        id = "TcF30";
+      } else if (text.includes("convexite") || text.includes("derive")) {
+        id = "TcF15";
+      } else if (text.includes("integrale") || text.includes("primitive")) {
+        id = "TcI10";
+      } else if (text.includes("espace") || text.includes("vecteur") || text.includes("plan")) {
+        id = "TcG10";
+      } else if (text.includes("binomial") || text.includes("probabilite")) {
+        id = "TcP10";
+      }
+      return `https://coopmaths.fr/alea/?id=${encodeURIComponent(id)}`;
+    }
+
+    function mapChapterFromCatalog(chapterName, fileName) {
+      const ch = String(chapterName || "").toLowerCase();
+      const fn = String(fileName || "").toLowerCase();
+      if (ch.includes("tvi") || fn.startsWith("ex 1a") || fn.startsWith("ex 2a") || fn.startsWith("ex 3a") || fn.startsWith("ex 4a") || fn.startsWith("ex 5a")) {
+        return "TVI et équations f(x)=k";
+      }
+      if (ch.includes("convex") || ch.includes("dériv") || ch.includes("deriv")) {
+        return "Dérivation et convexité";
+      }
+      if (ch.includes("intégr") || ch.includes("integr") || ch.includes("primitiv")) {
+        return "Primitives et intégrales";
+      }
+      if (ch.includes("géom") || ch.includes("geom") || ch.includes("espace")) {
+        return "Géométrie dans l'espace";
+      }
+      if (ch.includes("proba") || ch.includes("binomial")) {
+        return "Probabilités et loi binomiale";
+      }
+      if (ch.includes("asymptote") || fn.startsWith("ex5a") || fn.startsWith("ex5b") || fn.startsWith("ex5c") || fn.startsWith("ex6a") || fn.startsWith("ex6b")) {
+        return "Asymptotes et études";
+      }
+      if (ch.includes("suite") || ch.includes("récurrence") || ch.includes("recurrence") || fn.startsWith("ex8c")) {
+        return "Suites et exp";
+      }
+      if (ch.includes("logarithme") || fn.includes("ln")) {
+        return "Logarithme";
+      }
+      if (ch.includes("exponentielle") || fn.includes("exp")) {
+        return "Exponentielle";
+      }
+      return "Limites de fonctions";
+    }
+
+    function inferDifficultyFromDoc(doc, idx) {
+      if (doc && doc.difficulty) return doc.difficulty;
+      if (doc && typeof doc.difficulte === "number") {
+        if (doc.difficulte <= 1) return "Facile";
+        if (doc.difficulte >= 3) return "Difficile";
+        return "Moyen";
+      }
+      const fn = String((doc && doc.file) || "").toLowerCase();
+      if (fn.includes("ex8b") || fn.includes("ex 4a") || fn.includes("ex 5a") || fn.includes("ex3e") || fn.includes("ex6a")) {
+        return "Difficile";
+      }
+      if (fn.includes("ex2a") || fn.includes("ex5a") || fn.includes("ex 1a")) {
+        return "Facile";
+      }
+      return idx % 3 === 0 ? "Facile" : "Moyen";
+    }
+
+    function buildExerciseFromCatalogDoc(doc, exoLabel, idx) {
+      const chapter = mapChapterFromCatalog(doc.chapter, doc.file);
+      const difficulty = inferDifficultyFromDoc(doc, idx);
+      const topicsList = Array.isArray(doc.topics) ? doc.topics : [];
+      const primaryTopic = topicsList[0] || "Étude de limites et variations";
+      const secondaryTopic = topicsList[1] || "Rédaction rigoureuse des étapes";
+
+      return {
+        id: `catalog-${idx + 1}-${normalizeText(exoLabel).replace(/[^a-z0-9]+/g, "-")}`,
+        chapter,
+        difficulty,
+        source: `${doc.file} · ${exoLabel}`,
+        keywords: [
+          doc.file,
+          chapter,
+          exoLabel,
+          ...topicsList,
+          ...(Array.isArray(doc.exercises) ? doc.exercises : [])
+        ].join(" "),
+        title: `${exoLabel} — ${primaryTopic}`,
+        statement: `Travail extrait de la fiche <strong>${doc.file}</strong> (${doc.pages || "?"} p.) portant sur <em>${exoLabel}</em>.<br/><br/>
+Notions mobilisées : <strong>${primaryTopic}</strong> et <strong>${secondaryTopic}</strong>.`,
+        simpleCorrection: `<p>Référence corrigée : <strong>${doc.file}</strong> — <em>${exoLabel}</em>.</p>
+<p class="mt-1.5">Méthode attendue : ${primaryTopic}.</p>`,
+        answer: `Se reporter au corrigé détaillé de <strong>${doc.file}</strong> (${exoLabel}).`,
+        courseTheory: `<strong>Partie du cours mobilisée (${chapter}) :</strong><br/>
+• ${primaryTopic}<br/>
+• ${secondaryTopic}`,
+        detailedSteps: `<ol class="list-decimal pl-5 space-y-2">
+  <li><strong>Analyse de l'énoncé (${exoLabel}) :</strong> Identifier le domaine d'étude, les formes indéterminées éventuelles ou les conditions d'application du théorème.</li>
+  <li><strong>Mise en œuvre de la méthode :</strong> Appliquer <em>${primaryTopic}</em> en justifiant chaque étape algébrique ou graphique.</li>
+  <li><strong>Conclusion :</strong> Rédiger clairement le résultat final en vérifiant la cohérence avec les variations ou les limites aux bornes.</li>
+</ol>`
+      };
+    }
+
+    function formatPlainTextToHtml(text) {
+      return String(text || "")
+        .trim()
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*(.+?)\*/g, "<em>$1</em>")
+        .replace(/\n\n+/g, "</p><p class=\"mt-2\">")
+        .replace(/\n/g, "<br/>");
+    }
+
+    function mapDifficultyNumber(val) {
+      if (val === 1 || val === "1" || val === "Facile") return "Facile";
+      if (val === 3 || val === "3" || val === "Difficile") return "Difficile";
+      return "Moyen";
+    }
+
+    function normalizeExerciseEntry(item, fallbackChapter, fallbackSource, idx) {
+      const exoLabel = item.id || item.exercice || `Exercice ${idx + 1}`;
+      const chapter = mapChapterFromCatalog(item.chapitre || item.chapter || fallbackChapter, fallbackSource);
+      const difficulty = mapDifficultyNumber(item.difficulte ?? item.difficulty);
+      const statementText = item.enonce || item.statement || (typeof item === "string" ? item : "");
+      const hasRichStatement = Boolean(statementText);
+
+      const simpleHtml = item.simpleCorrection
+        ? item.simpleCorrection
+        : (item.reponse_courte ? `<p>${formatPlainTextToHtml(item.reponse_courte)}</p>` : "");
+
+      const detailedHtml = item.detailedSteps
+        ? item.detailedSteps
+        : (item.correction_detaillee ? `<p>${formatPlainTextToHtml(item.correction_detaillee)}</p>` : simpleHtml);
+
+      return {
+        id: `exo-json-${idx + 1}-${normalizeText(String(exoLabel)).replace(/[^a-z0-9]+/g, "-")}`,
+        chapter,
+        difficulty,
+        source: fallbackSource ? `${fallbackSource} · ${exoLabel}` : String(exoLabel),
+        keywords: [chapter, exoLabel, item.type || "", statementText].join(" "),
+        title: item.title || `${exoLabel}${item.type ? ` — ${item.type}` : ""}`,
+        statement: hasRichStatement
+          ? `<p>${formatPlainTextToHtml(statementText)}</p>`
+          : `<p>Exercice <strong>${exoLabel}</strong> extrait de <em>${fallbackSource || "la banque JSON"}</em>.</p>`,
+        simpleCorrection: simpleHtml || `<p>Correction à compléter pour <strong>${exoLabel}</strong>.</p>`,
+        answer: item.answer || (item.reponse_courte ? formatPlainTextToHtml(item.reponse_courte) : ""),
+        courseTheory: item.courseTheory || (item.type ? `<strong>Méthode / Partie du cours mobilisée :</strong><br/>• ${item.type}` : ""),
+        detailedSteps: detailedHtml || `<p>Correction détaillée à compléter pour <strong>${exoLabel}</strong>.</p>`
+      };
+    }
+
+    /**
+     * Charge un gros fichier JSON d'exercices (`banque_exercices.json`) et/ou
+     * le catalogue (`catalogue_limites_tvi.json`) pour alimenter le feed.
+     */
+    async function loadExternalCatalog() {
+      // Priorité 1 : gros fichier JSON consolidé (issu par exemple de l'extraction de vos PDF)
+      try {
+        const fullRes = await fetch(FULL_BANK_JSON_URL, { cache: "no-store" });
+        if (fullRes.ok) {
+          const fullData = await fullRes.json();
+          const rawList = Array.isArray(fullData)
+            ? fullData
+            : (Array.isArray(fullData && fullData.exercises) ? fullData.exercises : []);
+          if (rawList.length > 0) {
+            const normalized = rawList.map((item, idx) =>
+              normalizeExerciseEntry(
+                item,
+                item.chapitre || item.chapter || (fullData && fullData.chapitre) || "Programme",
+                item.source || FULL_BANK_JSON_URL,
+                idx
+              )
+            );
+            EXERCISES.splice(0, EXERCISES.length, ...normalized);
+            return;
+          }
+        }
+      } catch (err) {
+        // Repli vers le catalogue suivant
+      }
+
+      try {
+        const res = await fetch(CATALOG_JSON_URL, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+
+        // Cas 1 : JSON sous forme de tableau d'exercices (ex. recurrence.json)
+        if (Array.isArray(data) && data.length > 0) {
+          const fromArray = data.map((item, idx) =>
+            normalizeExerciseEntry(item, item.chapitre || "Récurrence", "recurrence.json", idx)
+          );
+          EXERCISES.splice(0, EXERCISES.length, ...fromArray);
+          return;
+        }
+
+        // Cas 2 : JSON structuré avec { theme, documents: [...] }
+        if (!data || !Array.isArray(data.documents) || data.documents.length === 0) return;
+
+        const richBySource = new Map();
+        EXERCISES.forEach((exo) => {
+          richBySource.set(exo.source, exo);
+        });
+
+        const merged = [];
+        data.documents.forEach((doc, docIdx) => {
+          if (!doc || !doc.file) return;
+          const exoList = Array.isArray(doc.exercises) && doc.exercises.length > 0
+            ? doc.exercises
+            : [`Fiche complète (${doc.file})`];
+
+          exoList.forEach((exoEntry, exoIdx) => {
+            if (exoEntry && typeof exoEntry === "object") {
+              merged.push(
+                normalizeExerciseEntry(exoEntry, doc.chapter || data.theme, doc.file, docIdx * 50 + exoIdx)
+              );
+              return;
+            }
+            const exoLabel = String(exoEntry);
+            const fullSource = `${doc.file} · ${exoLabel}`;
+            const matchingRich = richBySource.get(fullSource);
+            if (matchingRich) {
+              merged.push(matchingRich);
+            } else {
+              merged.push(buildExerciseFromCatalogDoc(doc, exoLabel, docIdx * 20 + exoIdx));
+            }
+          });
+        });
+
+        if (merged.length > 0) {
+          EXERCISES.splice(0, EXERCISES.length, ...merged);
+        }
+      } catch (err) {
+        // Repli silencieux sur EXERCISES en mode fichier local (file://) ou si le JSON n'est pas accessible
+      }
+    }
+
+    const state = {
+      selectedChapter: "ALL",
+      selectedDifficulty: "ALL",
+      onlyFavorites: false,
+      searchQuery: "",
+      currentIndex: 0,
+      isAnimating: false,
+      favorites: new Set(),
+      openCorrections: new Set(),
+      deepModeIds: new Set()
+    };
+
+    function loadFavorites() {
+      try {
+        const raw = localStorage.getItem(FAVORITES_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          state.favorites = new Set(parsed);
+        }
+      } catch (err) {
+        state.favorites = new Set();
+      }
+    }
+
+    function saveFavorites() {
+      try {
+        localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(Array.from(state.favorites)));
+      } catch (err) {
+        // Ignorer les erreurs de stockage en navigation privée restreinte
+      }
+    }
+
+    function normalizeText(str) {
+      return String(str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function getChapters() {
+      const seen = new Set();
+      const chapters = [];
+      EXERCISES.forEach((exo) => {
+        if (exo.chapter && !seen.has(exo.chapter)) {
+          seen.add(exo.chapter);
+          chapters.push(exo.chapter);
+        }
+      });
+      return chapters;
+    }
+
+    function populateChapterSelect() {
+      const select = document.getElementById("chapter-select");
+      if (!select) return;
+      const previous = select.value || "ALL";
+      select.innerHTML = `<option value="ALL">Tous les chapitres</option>`;
+      getChapters().forEach((ch) => {
+        const opt = document.createElement("option");
+        opt.value = ch;
+        opt.textContent = ch;
+        select.appendChild(opt);
+      });
+      if (Array.from(select.options).some((o) => o.value === previous)) {
+        select.value = previous;
+      } else {
+        select.value = "ALL";
+        state.selectedChapter = "ALL";
+      }
+    }
+
+    function getFilteredExercises() {
+      const query = normalizeText(state.searchQuery.trim());
+      return EXERCISES.filter((exo) => {
+        if (state.selectedChapter !== "ALL" && exo.chapter !== state.selectedChapter) {
+          return false;
+        }
+        if (state.selectedDifficulty !== "ALL" && exo.difficulty !== state.selectedDifficulty) {
+          return false;
+        }
+        if (state.onlyFavorites && !state.favorites.has(exo.id)) {
+          return false;
+        }
+        if (query) {
+          const haystack = normalizeText([
+            exo.title,
+            exo.chapter,
+            exo.difficulty,
+            exo.source,
+            exo.keywords,
+            exo.statement,
+            exo.answer
+          ].join(" "));
+          const terms = query.split(/\s+/).filter(Boolean);
+          const matchesAll = terms.every((term) => haystack.includes(term));
+          if (!matchesAll) return false;
+        }
+        return true;
+      });
+    }
+
+    function getDifficultyBadgeClass(difficulty) {
+      if (difficulty === "Facile") {
+        return "bg-[#2D4A3E]/10 text-[#2D4A3E] border-[#2D4A3E]/20";
+      }
+      if (difficulty === "Difficile") {
+        return "bg-[#9A5B3A]/10 text-[#9A5B3A] border-[#9A5B3A]/20";
+      }
+      return "bg-paper text-stone border-hairline";
+    }
+
+    function syncFavoritesFilterButton() {
+      const btn = document.getElementById("favorites-toggle-btn");
+      const icon = document.getElementById("favorites-toggle-icon");
+      if (!btn) return;
+      btn.setAttribute("aria-pressed", String(state.onlyFavorites));
+      if (state.onlyFavorites) {
+        btn.classList.remove("bg-card", "text-stone", "border-hairline");
+        btn.classList.add("bg-[#9A5B3A]/10", "text-terracotta", "border-terracotta/40");
+        if (icon) icon.setAttribute("fill", "currentColor");
+      } else {
+        btn.classList.remove("bg-[#9A5B3A]/10", "text-terracotta", "border-terracotta/40");
+        btn.classList.add("bg-card", "text-stone", "border-hairline");
+        if (icon) icon.setAttribute("fill", "none");
+      }
+    }
+
+    function renderCardHtml(exo) {
+      const isFav = state.favorites.has(exo.id);
+      const isOpen = state.openCorrections.has(exo.id);
+      const isDeep = state.deepModeIds.has(exo.id);
+      const badgeClass = getDifficultyBadgeClass(exo.difficulty);
+      const mathaleaUrl = exo.mathaleaUrl || buildMathaleaUrl(exo);
+
+      return `
+        <article class="bg-card border border-hairline rounded-2xl p-6 sm:p-8 shadow-[0_1px_3px_rgba(28,27,25,0.03)]">
+          <div class="flex items-start justify-between gap-4 mb-4">
+            <div class="flex flex-wrap items-center gap-2 text-[12px]">
+              <span class="px-2.5 py-0.5 rounded-full bg-paper border border-hairline text-ink font-medium">
+                ${exo.chapter}
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full border ${badgeClass} font-medium">
+                ${exo.difficulty}
+              </span>
+              <span class="text-stone/80 truncate">${exo.source}</span>
+            </div>
+
+            <button
+              type="button"
+              data-fav-id="${exo.id}"
+              aria-label="${isFav ? "Retirer des favoris" : "Ajouter aux favoris"}"
+              aria-pressed="${String(isFav)}"
+              class="shrink-0 p-2 rounded-full border transition cursor-pointer ${
+                isFav
+                  ? "border-terracotta/40 bg-[#9A5B3A]/10 text-terracotta"
+                  : "border-hairline bg-paper text-stone hover:text-ink"
+              }"
+            >
+              <svg class="w-4 h-4" fill="${isFav ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+              </svg>
+            </button>
+          </div>
+
+          <h2 class="font-editorial text-2xl sm:text-[28px] text-ink leading-snug mb-3">
+            ${exo.title}
+          </h2>
+
+          <div class="text-[15px] text-ink/95 leading-relaxed space-y-2">
+            ${exo.statement}
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+            <a
+              href="${mathaleaUrl}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 text-sage hover:underline font-medium"
+            >
+              <span>S'entraîner sur MathALÉA</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+              </svg>
+            </a>
+          </div>
+
+          <div class="mt-4 pt-5 border-t border-hairline">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-hairline/80">
+              <span class="text-[11.5px] uppercase tracking-[0.14em] text-stone">
+                ${isDeep ? "Correction approfondie" : "Correction simple"}
+              </span>
+              <button
+                type="button"
+                data-toggle-deep="${exo.id}"
+                class="text-[12.5px] font-medium text-sage hover:underline cursor-pointer"
+              >
+                ${isDeep ? "Revenir à la correction simple" : "Correction approfondie"}
+              </button>
+            </div>
+
+            ${!isDeep ? `
+              <div class="mt-3 text-[14px] text-ink/90 leading-relaxed space-y-2">
+                ${exo.simpleCorrection}
+              </div>
+              ${exo.answer ? `
+                <div class="mt-3 p-3.5 rounded-lg bg-card border border-hairline">
+                  <p class="text-[11px] uppercase tracking-[0.14em] text-stone mb-1">Réponse</p>
+                  <div class="text-[14px] font-medium text-ink">${exo.answer}</div>
+                </div>
+              ` : ""}
+            ` : `
+              <div class="mt-3 space-y-3">
+                ${exo.courseTheory ? `
+                  <div class="p-3.5 rounded-lg bg-[#2D4A3E]/5 border border-[#2D4A3E]/15 text-[13.5px] text-ink leading-relaxed">
+                    ${exo.courseTheory}
+                  </div>
+                ` : ""}
+                <div class="text-[14px] text-ink/95 leading-relaxed">
+                  ${exo.detailedSteps}
+                </div>
+                ${exo.answer ? `
+                  <div class="p-3.5 rounded-lg bg-card border border-hairline">
+                    <p class="text-[11px] uppercase tracking-[0.14em] text-stone mb-1">Résultat final</p>
+                    <div class="text-[14px] font-medium text-ink">${exo.answer}</div>
+                  </div>
+                ` : ""}
+              </div>
+            `}
+          </div>
+        </article>
+      `;
+    }
+
+    function bindCardEvents(filtered) {
+      const feed = document.getElementById("exercise-feed");
+      if (!feed) return;
+
+      feed.querySelectorAll("[data-fav-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-fav-id");
+          if (!id) return;
+          if (state.favorites.has(id)) {
+            state.favorites.delete(id);
+          } else {
+            state.favorites.add(id);
+          }
+          saveFavorites();
+          renderFeed();
+        });
+      });
+
+      feed.querySelectorAll("[data-toggle-corr]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-toggle-corr");
+          if (!id) return;
+          if (state.openCorrections.has(id)) {
+            state.openCorrections.delete(id);
+          } else {
+            state.openCorrections.add(id);
+          }
+          renderFeed();
+        });
+      });
+
+      feed.querySelectorAll("[data-toggle-deep]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-toggle-deep");
+          if (!id) return;
+          if (state.deepModeIds.has(id)) {
+            state.deepModeIds.delete(id);
+          } else {
+            state.deepModeIds.add(id);
+          }
+          renderFeed();
+        });
+      });
+    }
+
+    function renderMath(container) {
+      if (!container) return;
+      try {
+        if (typeof window.renderMathInElement === "function") {
+          window.renderMathInElement(container, {
+            delimiters: [
+              { left: "$$", right: "$$", display: true },
+              { left: "$", right: "$", display: false }
+            ],
+            throwOnError: false
+          });
+        }
+      } catch (err) {
+        // Repli silencieux si KaTeX n'est pas encore prêt
+      }
+    }
+
+    function renderFeed() {
+      const filtered = getFilteredExercises();
+      const feedWrapper = document.getElementById("feed-wrapper");
+      const emptyState = document.getElementById("empty-state");
+      const feed = document.getElementById("exercise-feed");
+      const progressEl = document.getElementById("progress-indicator");
+      const nextBtn = document.getElementById("next-exercise-btn");
+
+      if (!feed || !feedWrapper || !emptyState) return;
+
+      if (filtered.length === 0) {
+        feedWrapper.classList.add("hidden");
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      feedWrapper.classList.remove("hidden");
+
+      if (state.currentIndex < 0 || state.currentIndex >= filtered.length) {
+        state.currentIndex = 0;
+      }
+
+      const currentExo = filtered[state.currentIndex];
+      feed.innerHTML = renderCardHtml(currentExo);
+      bindCardEvents(filtered);
+      renderMath(feed);
+
+      if (progressEl) {
+        progressEl.textContent = `${state.currentIndex + 1} / ${filtered.length}`;
+      }
+
+      if (nextBtn) {
+        nextBtn.disabled = filtered.length <= 1;
+        nextBtn.classList.toggle("opacity-50", filtered.length <= 1);
+        nextBtn.classList.toggle("cursor-not-allowed", filtered.length <= 1);
+      }
+    }
+
+    function goToNextExercise() {
+      const filtered = getFilteredExercises();
+      if (filtered.length <= 1 || state.isAnimating) return;
+
+      const feed = document.getElementById("exercise-feed");
+      if (!feed) {
+        state.currentIndex = (state.currentIndex + 1) % filtered.length;
+        renderFeed();
+        return;
+      }
+
+      state.isAnimating = true;
+      feed.classList.add("card-leave");
+
+      setTimeout(() => {
+        state.currentIndex = (state.currentIndex + 1) % filtered.length;
+        feed.classList.add("card-enter-prepare");
+        feed.classList.remove("card-leave");
+        renderFeed();
+
+        void feed.offsetHeight;
+        feed.classList.remove("card-enter-prepare");
+
+        setTimeout(() => {
+          state.isAnimating = false;
+        }, 240);
+      }, 210);
+    }
+
+    /**
+     * Initialisation de l'application.
+     */
+    async function init() {
+      loadFavorites();
+      await loadExternalCatalog();
+      populateChapterSelect();
+      syncFavoritesFilterButton();
+      renderFeed();
+
+      const searchInput = document.getElementById("search-input");
+      const clearSearchBtn = document.getElementById("clear-search-btn");
+      const chapterSelect = document.getElementById("chapter-select");
+      const difficultySelect = document.getElementById("difficulty-select");
+      const favoritesToggleBtn = document.getElementById("favorites-toggle-btn");
+      const nextExerciseBtn = document.getElementById("next-exercise-btn");
+      const resetFiltersBtn = document.getElementById("reset-filters-btn");
+
+      if (searchInput) {
+        searchInput.addEventListener("input", (e) => {
+          state.searchQuery = e.target.value;
+          state.currentIndex = 0;
+          if (clearSearchBtn) {
+            const hasText = Boolean(state.searchQuery.trim());
+            clearSearchBtn.classList.toggle("hidden", !hasText);
+            clearSearchBtn.classList.toggle("flex", hasText);
+          }
+          renderFeed();
+        });
+
+        searchInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            state.currentIndex = 0;
+            renderFeed();
+          }
+        });
+      }
+
+      if (clearSearchBtn && searchInput) {
+        clearSearchBtn.addEventListener("click", () => {
+          searchInput.value = "";
+          state.searchQuery = "";
+          state.currentIndex = 0;
+          clearSearchBtn.classList.add("hidden");
+          clearSearchBtn.classList.remove("flex");
+          renderFeed();
+          searchInput.focus();
+        });
+      }
+
+      if (chapterSelect) {
+        chapterSelect.addEventListener("change", (e) => {
+          state.selectedChapter = e.target.value;
+          state.currentIndex = 0;
+          renderFeed();
+        });
+      }
+
+      if (difficultySelect) {
+        difficultySelect.addEventListener("change", (e) => {
+          state.selectedDifficulty = e.target.value;
+          state.currentIndex = 0;
+          renderFeed();
+        });
+      }
+
+      if (favoritesToggleBtn) {
+        favoritesToggleBtn.addEventListener("click", () => {
+          state.onlyFavorites = !state.onlyFavorites;
+          state.currentIndex = 0;
+          syncFavoritesFilterButton();
+          renderFeed();
+        });
+      }
+
+      if (nextExerciseBtn) {
+        nextExerciseBtn.addEventListener("click", goToNextExercise);
+      }
+
+      // Navigation clavier fluide (flèche droite hors saisie de texte)
+      document.addEventListener("keydown", (e) => {
+        const tag = document.activeElement ? document.activeElement.tagName : "";
+        if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          goToNextExercise();
+        }
+      });
+
+      if (resetFiltersBtn) {
+        resetFiltersBtn.addEventListener("click", () => {
+          state.selectedChapter = "ALL";
+          state.selectedDifficulty = "ALL";
+          state.onlyFavorites = false;
+          state.searchQuery = "";
+          state.currentIndex = 0;
+          if (searchInput) searchInput.value = "";
+          if (clearSearchBtn) clearSearchBtn.classList.add("hidden");
+          if (chapterSelect) chapterSelect.value = "ALL";
+          if (difficultySelect) difficultySelect.value = "ALL";
+          syncFavoritesFilterButton();
+          renderFeed();
+        });
+      }
+
+      // Rendu initial KaTeX une fois le script chargé
+      window.addEventListener("load", () => {
+        renderMath(document.getElementById("exercise-feed"));
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
